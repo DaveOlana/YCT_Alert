@@ -121,14 +121,14 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
       <div className="space-y-4">
         {/* Offline / Unavailable Fallback Banner */}
         {isUnavailable && (
-          <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 flex items-start gap-2.5">
+          <div className="bg-amber-50/70 border border-amber-200 border-l-[3px] border-l-amber-600 rounded-lg p-3.5 text-xs text-amber-950 flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1.5 flex-1">
               <p className="font-semibold text-amber-900">
                 Campus places catalogue is temporarily offline or synchronizing.
               </p>
               <p className="text-amber-800">
-                Emergency reporting is never blocked. You can describe your location manually below.
+                Emergency reporting is never blocked. You can describe your location manually instead.
               </p>
               <button
                 type="button"
@@ -136,9 +136,9 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
                   onClose();
                   onDescribeManually?.();
                 }}
-                className="text-xs font-bold text-[#174b32] underline hover:text-[#0d2c20] cursor-pointer"
+                className="min-h-[44px] inline-flex items-center text-xs font-semibold text-[var(--color-accent)] underline hover:text-[var(--color-accent-hover)] cursor-pointer"
               >
-                Describe Location Manually &rarr;
+                Describe location manually &rarr;
               </button>
             </div>
           </div>
@@ -146,7 +146,7 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
 
         {/* General Error Banner */}
         {error && !isUnavailable && (
-          <div className="bg-rose-50 border border-rose-300 rounded-xl p-3 text-xs text-rose-900 flex items-start gap-2">
+          <div role="alert" className="bg-rose-50/70 border border-rose-200 border-l-[3px] border-l-rose-600 rounded-lg p-3 text-xs text-rose-900 flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
             <p className="flex-1">{error}</p>
           </div>
@@ -158,7 +158,7 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
             Search campus buildings or landmarks
           </label>
           <Search
-            className="w-4 h-4 text-[#52635a] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[var(--color-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -167,11 +167,11 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by building name or facility..."
-            className="w-full pl-10 pr-10 py-2.5 bg-[#f4f4ec] border border-[#14221b]/15 rounded-xl text-sm text-[#0d2c20] placeholder:text-[#52635a] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#174b32] focus-visible:outline-hidden transition-all"
+            className="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg text-sm text-[var(--color-text-heading)] placeholder:text-[var(--color-text-secondary)] focus:bg-[var(--color-bg-surface)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:outline-hidden transition-colors"
           />
           {isLoading && (
             <Loader2
-              className="w-4 h-4 text-[#174b32] absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin"
+              className="w-4 h-4 text-[var(--color-accent)] absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin"
               aria-hidden="true"
             />
           )}
@@ -181,15 +181,15 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
         <div
           role="listbox"
           aria-label="Campus Places"
-          className="divide-y divide-[#14221b]/10 max-h-64 overflow-y-auto rounded-xl border border-[#14221b]/10"
+          className="divide-y divide-[var(--color-border-subtle)] max-h-64 overflow-y-auto rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]"
         >
           {isLoading && places.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#52635a] flex flex-col items-center justify-center gap-2">
-              <Loader2 className="w-5 h-5 text-[#174b32] animate-spin" aria-hidden="true" />
+            <div className="p-8 text-center text-xs text-[var(--color-text-secondary)] flex flex-col items-center justify-center gap-2">
+              <Loader2 className="w-5 h-5 text-[var(--color-accent)] animate-spin" aria-hidden="true" />
               <span>Loading campus locations...</span>
             </div>
           ) : places.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#52635a]">
+            <div className="p-6 text-center text-xs text-[var(--color-text-secondary)]">
               No campus locations found matching &ldquo;{searchQuery}&rdquo;.
               <br />
               <button
@@ -198,7 +198,7 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
                   onClose();
                   onDescribeManually?.();
                 }}
-                className="text-[#174b32] font-semibold underline hover:text-[#0d2c20] mt-2 inline-block cursor-pointer"
+                className="min-h-[44px] inline-flex items-center text-[var(--color-accent)] font-semibold underline hover:text-[var(--color-accent-hover)] mt-1 cursor-pointer"
               >
                 Describe location manually instead
               </button>
@@ -218,28 +218,28 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
                     onSelectPlace(place);
                     onClose();
                   }}
-                  className={`w-full text-left p-3.5 flex items-start justify-between gap-3 transition-colors cursor-pointer focus-visible:bg-[#edf6ef] focus-visible:ring-2 focus-visible:ring-[#174b32] focus-visible:outline-hidden ${
-                    isSelected ? 'bg-[#edf6ef]' : 'hover:bg-[#f4f4ec]'
+                  className={`w-full min-h-[44px] text-left p-3.5 flex items-start justify-between gap-3 transition-colors cursor-pointer focus-visible:bg-[var(--color-bg-accent-subtle)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:outline-hidden ${
+                    isSelected ? 'bg-[var(--color-bg-accent-subtle)]' : 'hover:bg-[var(--color-bg-subtle)]'
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
-                    <MapPin className="w-4 h-4 text-[#174b32] shrink-0 mt-0.5" aria-hidden="true" />
+                    <MapPin className="w-4 h-4 text-[var(--color-accent)] shrink-0 mt-0.5" aria-hidden="true" />
                     <div className="space-y-1">
-                      <p className="text-sm font-semibold text-[#0d2c20] leading-snug">
+                      <p className="text-sm font-semibold text-[var(--color-text-heading)] leading-snug">
                         {place.name}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-block text-[10px] text-[#174b32] font-medium bg-[#dcecdf] px-2 py-0.5 rounded-full">
+                        <span className="inline-block text-[11px] text-[var(--color-accent)] font-medium bg-[var(--color-bg-accent-subtle)] border border-[var(--color-accent)]/20 px-2 py-0.5 rounded-md">
                           {place.category_name}
                         </span>
                         {place.verification_state !== 'VERIFIED' && (
-                          <span className="inline-block text-[10px] text-[#52635a] font-medium bg-[#f4f4ec] border border-[#14221b]/20 px-2 py-0.5 rounded-full">
+                          <span className="inline-block text-[11px] text-[var(--color-text-secondary)] font-medium bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] px-2 py-0.5 rounded-md">
                             Unverified
                           </span>
                         )}
                         {matchedAlias && (
-                          <span className="inline-block text-[10px] text-[#52635a] bg-[#f4f4ec] border border-[#14221b]/15 px-2 py-0.5 rounded">
-                            Matched alias: &ldquo;{matchedAlias}&rdquo;
+                          <span className="inline-block text-[11px] text-[var(--color-text-secondary)] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] px-2 py-0.5 rounded-md">
+                            Alias: &ldquo;{matchedAlias}&rdquo;
                           </span>
                         )}
                       </div>
@@ -247,7 +247,7 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
                   </div>
                   {isSelected && (
                     <Check
-                      className="w-4 h-4 text-[#174b32] shrink-0 mt-1 stroke-[2.5]"
+                      className="w-4 h-4 text-[var(--color-accent)] shrink-0 mt-1 stroke-[2.5]"
                       aria-hidden="true"
                     />
                   )}

@@ -55,7 +55,7 @@ export const Modal: React.FC<ModalProps> = ({
       // Focus first element or modal container
       const timer = setTimeout(() => {
         const firstFocusable = modalRef.current?.querySelector<HTMLElement>(
-          'input, button:not([aria-label="Close modal"])',
+          'input, button:not([aria-label="Close dialog"])',
         );
         if (firstFocusable) {
           firstFocusable.focus();
@@ -82,7 +82,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -95,17 +95,17 @@ export const Modal: React.FC<ModalProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-white rounded-3xl border border-[#14221b]/15 shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col focus:outline-hidden animate-in fade-in zoom-in-95 duration-150"
+        className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-strong)] shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col focus:outline-hidden"
       >
-        <div className="flex items-center justify-between p-5 border-b border-[#14221b]/10">
-          <h2 id={titleId} className="text-lg font-bold text-[#0d2c20]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border-subtle)]">
+          <h2 id={titleId} className="text-[16px] font-semibold tracking-[-0.01em] text-[var(--color-text-heading)]">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-2 rounded-xl text-[#52635a] hover:text-[#0d2c20] hover:bg-[#f4f4ec] focus-visible:ring-2 focus-visible:ring-[#174b32] focus-visible:outline-hidden transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-heading)] hover:bg-[var(--color-bg-canvas)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:outline-hidden transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>

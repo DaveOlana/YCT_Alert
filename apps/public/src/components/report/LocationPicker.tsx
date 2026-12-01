@@ -175,32 +175,32 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ location, onChan
     : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-base font-bold text-[#0d2c20]">
-          2. Incident Location <span className="text-rose-600">*</span>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--color-text-heading)]">
+          2. Incident Location <span className="text-rose-700" aria-hidden="true">*</span>
         </h2>
-        <span className="text-xs text-[#52635a]">
+        <span className="text-xs text-[var(--color-text-secondary)]">
           {hasPlace || hasCoords ? 'Location provided' : 'At least one required'}
         </span>
       </div>
 
-      <div className="bg-white border border-[#14221b]/10 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
+      <div className="bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] rounded-xl divide-y divide-[var(--color-border-subtle)]">
         {/* Option 1: Campus Place Selector */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[#0d2c20] uppercase tracking-wider block">
+        <div className="p-4 sm:p-5 space-y-2">
+          <label className="text-xs font-semibold text-[var(--color-text-heading)] block">
             Campus Building or Area
           </label>
           {location.place_name_snapshot ? (
-            <div className="flex items-center justify-between p-3 bg-[#edf6ef] border border-[#174b32]/30 rounded-xl text-sm">
-              <div className="flex flex-wrap items-center gap-2 text-[#0d2c20] font-medium">
-                <Building2 className="w-4 h-4 text-[#174b32] shrink-0" aria-hidden="true" />
+            <div className="flex items-center justify-between px-3.5 py-2 bg-[var(--color-bg-accent-subtle)] border border-[var(--color-accent)]/30 rounded-lg text-sm">
+              <div className="flex items-center gap-2.5 text-[var(--color-text-heading)] font-medium">
+                <Building2 className="w-4 h-4 text-[var(--color-accent)] shrink-0" aria-hidden="true" />
                 <span>{location.place_name_snapshot}</span>
               </div>
               <button
                 type="button"
                 onClick={handleClearPlace}
-                className="p-1 rounded-lg text-[#52635a] hover:text-rose-700 hover:bg-white focus-visible:ring-2 focus-visible:ring-[#174b32] focus-visible:outline-hidden transition-colors"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:text-rose-700 hover:bg-[var(--color-bg-surface)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:outline-hidden transition-colors cursor-pointer"
                 aria-label="Remove selected campus place"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -212,113 +212,110 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ location, onChan
               variant="outline"
               size="sm"
               onClick={() => setIsModalOpen(true)}
-              className="w-full justify-start text-[#0d2c20] font-normal"
+              className="w-full justify-start text-[var(--color-text-heading)] font-normal"
             >
-              <Building2 className="w-4 h-4 text-[#174b32] mr-2 shrink-0" aria-hidden="true" />
+              <Building2 className="w-4 h-4 text-[var(--color-accent)] mr-2 shrink-0" aria-hidden="true" />
               <span>Select campus building or facility...</span>
             </Button>
           )}
         </div>
 
         {/* Option 2: Device Coordinates */}
-        <div className="space-y-2 pt-2 border-t border-[#14221b]/10">
+        <div className="p-4 sm:p-5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-[#0d2c20] uppercase tracking-wider block">
+            <label className="text-xs font-semibold text-[var(--color-text-heading)] block">
               GPS Location (Optional)
             </label>
             {hasCoords && (
-              <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1">
+              <span className="text-[11px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
                 <Check className="w-3 h-3" aria-hidden="true" /> Acquired
               </span>
             )}
           </div>
 
           {hasCoords ? (
-            <div className="p-3.5 bg-[#f4f4ec] border border-[#14221b]/15 rounded-xl text-xs space-y-3">
-              {/* Human-friendly location presentation header */}
+            <div className="p-3.5 bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg text-xs space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-emerald-100 text-emerald-800 shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5">
                     <Navigation className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div className="space-y-0.5">
-                    <p className="font-semibold text-sm text-[#0d2c20]">Device location captured</p>
-                    <p className="text-[#52635a] text-xs">
+                    <p className="font-semibold text-sm text-[var(--color-text-heading)]">
+                      Device location captured
+                    </p>
+                    <p className="text-[var(--color-text-secondary)] text-xs">
                       Estimated accuracy:{' '}
-                      <span className="font-medium text-[#0d2c20]">
+                      <span className="font-medium text-[var(--color-text-heading)]">
                         ±{Math.round(location.accuracy ?? 0)} metres
                       </span>
                     </p>
-                    <p className="text-[11px] text-[#52635a] leading-tight">
-                      Approximate area reading from device sensors. Does not guarantee exact
-                      physical positioning.
+                    <p className="text-[11px] text-[var(--color-text-secondary)] leading-snug">
+                      Approximate reading from device sensors.
                     </p>
                   </div>
                 </div>
 
-                {/* Location Action Controls: Refresh & Remove */}
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     onClick={handleAcquireLocation}
                     disabled={isAcquiringGps}
-                    className="p-1.5 rounded-lg text-[#52635a] hover:text-[#0d2c20] hover:bg-white border border-transparent hover:border-[#14221b]/10 focus-visible:ring-2 focus-visible:ring-[#174b32] focus-visible:outline-hidden transition-all disabled:opacity-50"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-heading)] hover:bg-[var(--color-bg-surface)] border border-transparent hover:border-[var(--color-border-subtle)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:outline-hidden transition-colors disabled:opacity-50 cursor-pointer"
                     aria-label="Refresh location"
                     title="Refresh location reading"
                   >
                     <RefreshCw
-                      className={`w-3.5 h-3.5 ${isAcquiringGps ? 'animate-spin' : ''}`}
+                      className={`w-4 h-4 ${isAcquiringGps ? 'animate-spin' : ''}`}
                       aria-hidden="true"
                     />
                   </button>
                   <button
                     type="button"
                     onClick={handleClearCoords}
-                    className="p-1.5 rounded-lg text-[#52635a] hover:text-rose-700 hover:bg-white border border-transparent hover:border-rose-200 focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:outline-hidden transition-all"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:text-rose-700 hover:bg-[var(--color-bg-surface)] border border-transparent hover:border-rose-200 focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:outline-hidden transition-colors cursor-pointer"
                     aria-label="Remove captured coordinates"
                     title="Remove captured coordinates"
                   >
-                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
 
-              {/* Contextual guidance if accuracy > 100m */}
               {isBroadAccuracy && (
-                <div className="p-2.5 bg-amber-50 border border-amber-300 rounded-lg text-amber-900 text-[11px] flex items-start gap-2">
+                <div className="p-2.5 bg-amber-50/70 border border-amber-200 rounded-lg text-amber-900 text-xs flex items-start gap-2">
                   <AlertCircle
-                    className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5"
+                    className="w-4 h-4 text-amber-700 shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <p className="leading-relaxed">
-                    Location accuracy is broad (±{Math.round(location.accuracy ?? 0)} metres). We
-                    recommend adding a nearby building, floor, room number or landmark below to help
-                    responders pinpoint the location.
+                    Location accuracy is broad (±{Math.round(location.accuracy ?? 0)} metres).
+                    Adding a nearby building, floor, or landmark below helps responders pinpoint the
+                    location.
                   </p>
                 </div>
               )}
 
-              {/* Accessible Collapsed-by-Default Technical Disclosure */}
-              <details className="group border-t border-[#14221b]/10 pt-2 text-[11px]">
-                <summary className="cursor-pointer list-none flex items-center justify-between text-[#52635a] hover:text-[#0d2c20] font-medium py-1 select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#174b32] rounded">
-                  <span>View technical coordinates & timestamp</span>
+              <details className="group border-t border-[var(--color-border-subtle)] pt-1.5 text-xs">
+                <summary className="cursor-pointer list-none min-h-[44px] flex items-center justify-between text-[var(--color-text-secondary)] hover:text-[var(--color-text-heading)] font-medium select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] rounded-lg">
+                  <span>Technical coordinates &amp; timestamp</span>
                   <ChevronDown
-                    className="w-3.5 h-3.5 transition-transform group-open:rotate-180"
+                    className="w-4 h-4 transition-transform group-open:rotate-180"
                     aria-hidden="true"
                   />
                 </summary>
-                <div className="mt-2 p-2.5 bg-white rounded-lg space-y-1 font-mono text-[11px] text-[#0d2c20] border border-[#14221b]/10">
+                <div className="mt-1 p-3 bg-[var(--color-bg-surface)] rounded-lg space-y-1 font-mono text-xs text-[var(--color-text-heading)] border border-[var(--color-border-subtle)]">
                   <div className="flex justify-between">
-                    <span className="text-[#52635a]">Latitude:</span>
+                    <span className="text-[var(--color-text-secondary)]">Latitude</span>
                     <span>{location.latitude?.toFixed(5)}°</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#52635a]">Longitude:</span>
+                    <span className="text-[var(--color-text-secondary)]">Longitude</span>
                     <span>{location.longitude?.toFixed(5)}°</span>
                   </div>
                   {formattedTime && (
                     <div className="flex justify-between">
-                      <span className="text-[#52635a]">Captured:</span>
+                      <span className="text-[var(--color-text-secondary)]">Captured</span>
                       <span>{formattedTime}</span>
                     </div>
                   )}
@@ -332,9 +329,9 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ location, onChan
               size="sm"
               isLoading={isAcquiringGps}
               onClick={handleAcquireLocation}
-              className="w-full text-xs"
+              className="w-full justify-start text-xs font-medium"
             >
-              <Navigation className="w-4 h-4 text-[#174b32] mr-2 shrink-0" aria-hidden="true" />
+              <Navigation className="w-4 h-4 text-[var(--color-accent)] mr-2 shrink-0" aria-hidden="true" />
               <span>Use current device location</span>
             </Button>
           )}
@@ -345,18 +342,18 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ location, onChan
         </div>
 
         {/* Option 3: Landmark / Room Context */}
-        <div className="space-y-1.5 pt-2 border-t border-[#14221b]/10">
+        <div className="p-4 sm:p-5 space-y-2">
           <label
             htmlFor="landmark_description"
-            className="text-xs font-bold text-[#0d2c20] uppercase tracking-wider block"
+            className="text-xs font-semibold text-[var(--color-text-heading)] block"
           >
             Nearby Landmark or Room Description{' '}
             {!hasPlace && !hasCoords ? (
-              <span className="text-rose-600 font-normal lowercase">
-                (required without Place or GPS)
+              <span className="text-rose-700 font-normal">
+                (required without building or GPS)
               </span>
             ) : isBroadAccuracy ? (
-              <span className="text-amber-800 font-normal lowercase">
+              <span className="text-amber-800 font-normal">
                 (recommended with broad GPS)
               </span>
             ) : null}
@@ -368,17 +365,16 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ location, onChan
             value={location.landmark_description}
             onChange={(e) => onChange({ landmark_description: e.target.value })}
             placeholder="e.g. Room 204, 2nd Floor, near North Stairwell"
-            className="w-full px-3.5 py-2.5 bg-[#f4f4ec] border border-[#14221b]/15 rounded-xl text-sm text-[#0d2c20] placeholder:text-[#52635a] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#174b32] focus-visible:outline-hidden transition-all"
+            className="w-full min-h-[44px] px-3.5 py-2.5 bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg text-sm text-[var(--color-text-heading)] placeholder:text-[var(--color-text-secondary)] focus:bg-[var(--color-bg-surface)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:outline-hidden transition-colors"
           />
-          <p className="text-[11px] text-[#52635a]">
-            Provide specific landmarks, floor levels, or nearby gates to assist emergency
-            assessment.
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            Provide specific floor levels, rooms, or gates to assist safety responders.
           </p>
         </div>
       </div>
 
       {error && (
-        <p className="text-xs font-semibold text-rose-600 mt-1" role="alert">
+        <p className="text-xs font-medium text-rose-700 mt-1" role="alert">
           {error}
         </p>
       )}

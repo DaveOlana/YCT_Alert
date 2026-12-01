@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Scissors, X, AlertTriangle, Layers } from 'lucide-react';
+import { Scissors, AlertTriangle, Layers } from 'lucide-react';
 import type { IncidentLinkedReport } from '../../../types/admin.js';
+import { AdminDialogShell } from '../../common/AdminDialogShell.js';
 
 interface UnlinkReportDialogProps {
   isOpen: boolean;
@@ -26,7 +27,7 @@ export const UnlinkReportDialog: React.FC<UnlinkReportDialogProps> = ({
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  if (!isOpen || !report) return null;
+  if (!report) return null;
 
   const trimmedReason = reason.trim();
   const isReasonValid = trimmedReason.length >= 3;
@@ -59,111 +60,100 @@ export const UnlinkReportDialog: React.FC<UnlinkReportDialogProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#14221b]/10 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5 text-amber-800">
-            <div className="p-2 bg-amber-50 rounded-xl text-amber-700">
-              <Scissors className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-[#0d2c20]">Separate Report from Incident</h3>
-              <span className="text-[11px] text-[#66736c] font-mono">
-                Source Incident {incidentPublicId} · v{currentVersion}
-              </span>
-            </div>
+    <AdminDialogShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Separate Report from Incident"
+      subtitle={`Source Incident ${incidentPublicId} · v${currentVersion}`}
+      icon={<Scissors className="w-4 h-4 text-amber-700" aria-hidden="true" />}
+      maxWidthClass="max-w-lg"
+      disableClose={loading}
+    >
+      <div className="bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg p-3.5 space-y-1.5 text-xs">
+        <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
+          <span className="font-mono font-semibold text-[var(--color-text-heading)]">
+            Receipt: {report.receipt_id.slice(0, 8)}
+          </span>
+          <span className="font-mono">
+            {new Date(report.submitted_at).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </span>
+        </div>
+        <p className="text-[var(--color-text-primary)] bg-[var(--color-bg-surface)] p-2.5 rounded-md border border-[var(--color-border-subtle)] line-clamp-2">
+          &ldquo;{report.description}&rdquo;
+        </p>
+      </div>
+
+      <div className="bg-amber-50/70 border border-amber-200 border-l-[3px] border-l-amber-600 text-amber-950 rounded-lg p-3.5 text-xs space-y-1.5">
+        <div className="flex items-center gap-1.5 font-semibold">
+          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+          <span>Report Separation Policy</span>
+        </div>
+        <p>
+          Unlinking detaches this report into a separate <strong>PENDING</strong> incident while
+          preserving original content and audit history.
+        </p>
+        {isLastReport && (
+          <p className="text-red-800 font-semibold pt-1.5 border-t border-amber-200">
+            Notice: This is the only report on {incidentPublicId}. Unlinking will mark this
+            incident REJECTED.
+          </p>
+        )}
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="bg-red-50/70 border border-red-200 border-l-[3px] border-l-red-600 text-red-900 rounded-lg p-3 text-xs flex items-start gap-2"
+        >
+          <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="font-medium">{error}</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <div className="flex justify-between items-center mb-1.5">
+            <label
+              htmlFor="unlink-reason"
+              className="text-xs font-semibold text-[var(--color-text-heading)]"
+            >
+              Administrative Reason (Audit Trail) <span className="text-red-600">*</span>
+            </label>
+            <span className="text-xs text-[var(--color-text-secondary)] font-mono">min 3 chars</span>
           </div>
+          <input
+            id="unlink-reason"
+            type="text"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            disabled={loading}
+            className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg px-3.5 py-2 text-sm text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
+            placeholder="e.g. Unrelated incident reported at separate building location"
+          />
+        </div>
+
+        <div className="flex justify-end gap-2 pt-3 border-t border-[var(--color-border-subtle)]">
           <button
+            type="button"
             onClick={onClose}
             disabled={loading}
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg cursor-pointer"
+            className="min-h-[44px] px-4 py-2 text-xs font-medium text-[var(--color-text-heading)] bg-[var(--color-bg-surface)] hover:bg-[var(--color-bg-canvas)] border border-[var(--color-border-strong)] rounded-lg cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading || !isReasonValid}
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-amber-700 hover:bg-amber-800 rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{loading ? 'Detaching Report...' : 'Unlink & Create Incident'}</span>
           </button>
         </div>
-
-        {/* Selected Report Summary */}
-        <div className="bg-[#f4f4ec]/70 border border-[#14221b]/10 rounded-2xl p-3.5 space-y-1.5 text-xs">
-          <div className="flex items-center justify-between text-[#66736c]">
-            <span className="font-mono font-semibold text-[#0d2c20]">
-              Receipt ID: {report.receipt_id.slice(0, 8)}...
-            </span>
-            <span className="font-mono text-[11px]">
-              {new Date(report.submitted_at).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </span>
-          </div>
-          <p className="text-[#14221b] font-normal italic bg-white p-2.5 rounded-xl border border-[#14221b]/10 line-clamp-2">
-            "{report.description}"
-          </p>
-        </div>
-
-        {/* Informative Warning */}
-        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3 text-xs space-y-1.5">
-          <div className="flex items-center gap-1.5 font-bold">
-            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-            <span>Report Separation Policy</span>
-          </div>
-          <p>
-            Unlinking will detach this report and create a separate <strong>PENDING</strong>{' '}
-            incident for it. The original report content and audit history are strictly preserved.
-          </p>
-          {isLastReport && (
-            <p className="text-red-700 font-semibold pt-1 border-t border-amber-200">
-              Notice: This is the ONLY report remaining on incident {incidentPublicId}. Unlinking it
-              will empty this incident and transition its status to REJECTED.
-            </p>
-          )}
-        </div>
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-3 text-xs flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-            <p className="font-medium">{error}</p>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <div className="flex justify-between items-center mb-1">
-              <label className="text-xs font-semibold text-[#0d2c20]">
-                Administrative Reason (Logged to Audit Trail){' '}
-                <span className="text-red-500">*</span>
-              </label>
-              <span className="text-[11px] text-[#66736c] font-mono">min 3 chars</span>
-            </div>
-            <input
-              type="text"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              disabled={loading}
-              className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              placeholder="e.g. Unrelated incident reported at separate building location"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#14221b]/10">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={loading}
-              className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading || !isReasonValid}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-amber-700 hover:bg-amber-800 rounded-xl cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>{loading ? 'Detaching Report...' : 'Unlink & Create Incident'}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </AdminDialogShell>
   );
 };

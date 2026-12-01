@@ -29,82 +29,107 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="min-h-[80vh] flex flex-col justify-center items-center px-4">
-      <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-[#14221b]/10 p-8 space-y-6">
-        <div className="text-center space-y-2">
-          <div className="inline-flex bg-[#0d2c20] text-emerald-400 p-3.5 rounded-2xl shadow-sm mb-2">
-            <ShieldAlert className="w-8 h-8" />
+    <div className="w-full max-w-md mx-auto">
+      <div className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] shadow-xs divide-y divide-[var(--color-border-subtle)]">
+        <div className="p-7 sm:p-8 space-y-6">
+          <div className="space-y-2 text-center">
+            <div className="w-11 h-11 mx-auto bg-[var(--color-accent)] text-white rounded-xl flex items-center justify-center">
+              <ShieldAlert className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="space-y-1 pt-1">
+              <h1 className="text-xl font-semibold tracking-[-0.02em] text-[var(--color-text-heading)]">
+                YCT Alert Administration
+              </h1>
+              <p className="text-xs sm:text-[13px] text-[var(--color-text-secondary)]">
+                Sign in with an authorized campus safety account
+              </p>
+            </div>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-[#0d2c20]">Moderation Sign In</h2>
-          <p className="text-sm text-[#66736c]">
-            Authorized campus safety administrators and moderators only
-          </p>
+
+          {error && (
+            <div
+              role="alert"
+              className="bg-red-50/70 border border-red-200 border-l-[3px] border-l-red-600 text-red-900 rounded-lg p-3.5 flex items-start gap-2.5 text-xs"
+            >
+              <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">Authentication Failed</p>
+                <p className="text-red-800 mt-0.5">{error}</p>
+              </div>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="admin-username"
+                className="block text-xs font-semibold text-[var(--color-text-heading)] mb-1.5"
+              >
+                Username
+              </label>
+              <div className="relative">
+                <User
+                  className="w-4 h-4 text-[var(--color-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="admin-username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg pl-10 pr-3.5 py-2.5 text-sm font-medium text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)] focus:border-transparent transition-colors"
+                  placeholder="ALERTadmin"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="block text-xs font-semibold text-[var(--color-text-heading)] mb-1.5"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <Lock
+                  className="w-4 h-4 text-[var(--color-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="admin-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg pl-10 pr-3.5 py-2.5 text-sm font-medium text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)] focus:border-transparent transition-colors"
+                  placeholder="••••••••••••"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading || !password || !username}
+              className="w-full min-h-[44px] bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-text-on-accent)] font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+            >
+              {loading ? (
+                <span>Verifying Credentials...</span>
+              ) : (
+                <>
+                  <span>Sign In</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </>
+              )}
+            </button>
+          </form>
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 flex items-start gap-3 text-sm animate-fade-in">
-            <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold">Authentication Failed</p>
-              <p className="text-xs text-red-700 mt-0.5">{error}</p>
-            </div>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#0d2c20] mb-1.5">
-              Username
-            </label>
-            <div className="relative">
-              <User className="w-4 h-4 text-[#66736c] absolute left-3.5 top-3.5" />
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0d2c20] focus:border-transparent transition"
-                placeholder="ALERTadmin"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#0d2c20] mb-1.5">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-[#66736c] absolute left-3.5 top-3.5" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0d2c20] focus:border-transparent transition"
-                placeholder="••••••••••••"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading || !password || !username}
-            className="w-full bg-[#0d2c20] hover:bg-[#143d2c] text-white font-medium py-3 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-[#0d2c20]/10"
-          >
-            {loading ? (
-              <span className="text-sm">Verifying Credentials...</span>
-            ) : (
-              <>
-                <span className="text-sm font-semibold">Sign In to Dashboard</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="border-t border-[#14221b]/10 pt-4 text-center">
-          <p className="text-[11px] text-[#66736c]">
-            Authorized campus personnel only. Contact your campus system administrator for access.
+        <div className="px-7 py-4 bg-[var(--color-bg-subtle)] rounded-b-xl text-center">
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            Authorized campus personnel only. Contact your administrator for access.
           </p>
         </div>
       </div>

@@ -3,44 +3,54 @@ import { ShieldAlert, AlertTriangle } from 'lucide-react';
 
 export const Header: React.FC = () => {
   return (
-    <header className="max-w-2xl mx-auto w-full pt-6 pb-4 px-4 sm:px-0">
-      {/* Development Preview Banner */}
-      <div
-        role="region"
-        aria-label="Development status disclaimer"
-        className="bg-amber-50 border border-amber-300/80 rounded-2xl p-4 mb-5 text-amber-950 shadow-xs"
-      >
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="space-y-1 text-xs sm:text-sm">
-            <p className="font-bold uppercase tracking-wider text-amber-900 text-xs">
-              Campus Safety Notice — Not for Direct Police/Fire Dispatch
-            </p>
-            <p className="text-amber-800 leading-relaxed">
-              Reports submitted here are sent directly to the Campus Safety review team. This
-              platform does not replace official emergency numbers.
-            </p>
-            <p className="text-amber-900 font-medium pt-1">
-              If you or someone else is in immediate physical danger, please contact campus security
-              or emergency authorities directly.
-            </p>
+    <header className="w-full">
+      {/* Unified Minimal Top Bar */}
+      <div className="bg-[var(--color-bg-surface)]/95 backdrop-blur-md border-b border-[var(--color-border-subtle)]">
+        <div className="max-w-2xl mx-auto px-4 sm:px-0 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-9 h-9 bg-[var(--color-accent)] text-white rounded-lg flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
+              <ShieldAlert className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-[17px] font-semibold tracking-[-0.02em] text-[var(--color-text-heading)] leading-tight">
+                  YCT Alert
+                </h1>
+                <span className="text-[11px] font-medium text-[var(--color-text-secondary)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] px-1.5 py-0.5 rounded-md">
+                  Preview
+                </span>
+              </div>
+              <p className="text-xs text-[var(--color-text-secondary)] leading-tight">
+                Yaba College of Technology · Campus Incident Reporting
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Main Header Branding */}
-      <div className="flex items-center gap-3">
+      {/* Restrained Safety Notice Strip */}
+      <div className="max-w-2xl mx-auto w-full pt-5 px-4 sm:px-0">
         <div
-          className="bg-[#174b32] text-white p-3 rounded-2xl shadow-sm flex items-center justify-center shrink-0"
-          aria-hidden="true"
+          role="region"
+          aria-label="Development status disclaimer"
+          className="bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] border-l-[3px] border-l-amber-600 rounded-xl px-4 py-3.5"
         >
-          <ShieldAlert className="w-6 h-6" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0d2c20]">YCT Alert</h1>
-          <p className="text-xs sm:text-sm text-[#4d5c54]">
-            Campus Incident Reporting & Safety Awareness (Preview)
-          </p>
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-1 text-xs leading-relaxed">
+              <p className="font-semibold text-[var(--color-text-heading)]">
+                Campus Safety Notice — Not for Direct Police or Fire Dispatch
+              </p>
+              <p className="text-[var(--color-text-secondary)]">
+                Reports are sent directly to the Campus Safety review team. If you or someone else is
+                in immediate physical danger, contact campus security or emergency authorities
+                directly.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </header>

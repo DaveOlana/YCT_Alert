@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { GitMerge, X, AlertTriangle, Search, Check } from 'lucide-react';
+import { GitMerge, AlertTriangle, Search, Check } from 'lucide-react';
 import type {
   IncidentLinkedReport,
   IncidentSummary,
   IncidentStatus,
 } from '../../../types/admin.js';
 import { adminIncidentService } from '../../../services/adminIncidentService.js';
+import { AdminDialogShell } from '../../common/AdminDialogShell.js';
 
 interface MergeReportDialogProps {
   isOpen: boolean;
@@ -43,7 +44,6 @@ export const MergeReportDialog: React.FC<MergeReportDialogProps> = ({
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch candidate incidents of compatible status
   useEffect(() => {
     if (!isOpen) return;
 
@@ -56,7 +56,6 @@ export const MergeReportDialog: React.FC<MergeReportDialogProps> = ({
           limit: 50,
         });
 
-        // Filter out: current incident itself and terminal statuses
         const eligible = queueRes.items.filter(
           (inc) =>
             inc.id !== currentIncidentId && inc.status !== 'RESOLVED' && inc.status !== 'REJECTED',
@@ -72,7 +71,7 @@ export const MergeReportDialog: React.FC<MergeReportDialogProps> = ({
     fetchCandidates();
   }, [isOpen, currentIncidentId, currentIncidentStatus]);
 
-  if (!isOpen || !report) return null;
+  if (!report) return null;
 
   const trimmedReason = reason.trim();
   const isReasonValid = trimmedReason.length >= 3;
@@ -102,7 +101,6 @@ export const MergeReportDialog: React.FC<MergeReportDialogProps> = ({
     }
 
     try {
-      // Need destination incident row_version
       const targetDetail = await adminIncidentService.getIncidentDetails(selectedTarget.id);
       await onConfirm({
         targetIncidentId: selectedTarget.id,
@@ -122,173 +120,165 @@ export const MergeReportDialog: React.FC<MergeReportDialogProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#14221b]/10 space-y-4 max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5 text-blue-800">
-            <div className="p-2 bg-blue-50 rounded-xl text-blue-700">
-              <GitMerge className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-[#0d2c20]">Move Report to Incident</h3>
-              <span className="text-[11px] text-[#66736c] font-mono">
-                Source {currentIncidentPublicId} ({currentIncidentStatus}) · v
-                {currentIncidentVersion}
-              </span>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={loading}
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <AdminDialogShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Move Report to Incident"
+      subtitle={`Source ${currentIncidentPublicId} (${currentIncidentStatus}) · v${currentIncidentVersion}`}
+      icon={<GitMerge className="w-4 h-4 text-blue-700" aria-hidden="true" />}
+      maxWidthClass="max-w-lg"
+      disableClose={loading}
+    >
+      <div className="bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg p-3.5 space-y-1.5 text-xs">
+        <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
+          <span className="font-mono font-semibold text-[var(--color-text-heading)]">
+            Receipt: {report.receipt_id.slice(0, 8)}
+          </span>
+          <span className="font-mono">{report.category_code}</span>
         </div>
+        <p className="text-[var(--color-text-primary)] bg-[var(--color-bg-surface)] p-2.5 rounded-md border border-[var(--color-border-subtle)] line-clamp-2">
+          &ldquo;{report.description}&rdquo;
+        </p>
+      </div>
 
-        <div className="overflow-y-auto space-y-4 pr-1">
-          {/* Selected Report Preview */}
-          <div className="bg-[#f4f4ec]/70 border border-[#14221b]/10 rounded-2xl p-3.5 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between text-[#66736c]">
-              <span className="font-mono font-semibold text-[#0d2c20]">
-                Report to Move · Receipt: {report.receipt_id.slice(0, 8)}...
-              </span>
-              <span className="font-mono text-[11px]">Category: {report.category_code}</span>
-            </div>
-            <p className="text-[#14221b] font-normal italic bg-white p-2.5 rounded-xl border border-[#14221b]/10 line-clamp-2">
-              "{report.description}"
-            </p>
+      {isLastReport && (
+        <div className="bg-amber-50/70 border border-amber-200 border-l-[3px] border-l-amber-600 text-amber-950 rounded-lg p-3.5 text-xs space-y-1">
+          <div className="flex items-center gap-1.5 font-semibold text-amber-900">
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+            <span>Source Incident Transition Notice</span>
           </div>
+          <p>
+            This is the only report on {currentIncidentPublicId}. Moving it transitions the source
+            incident to <strong>REJECTED</strong>.
+          </p>
+        </div>
+      )}
 
-          {/* Empty Source Notice */}
-          {isLastReport && (
-            <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3 text-xs space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-amber-800">
-                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-                <span>Source Incident Transition Notice</span>
-              </div>
-              <p>
-                This is the <strong>only report</strong> on source incident{' '}
-                {currentIncidentPublicId}. Moving it will empty the incident, causing it to
-                automatically transition to <strong>REJECTED</strong>.
-              </p>
-            </div>
-          )}
+      {error && (
+        <div
+          role="alert"
+          className="bg-red-50/70 border border-red-200 border-l-[3px] border-l-red-600 text-red-900 rounded-lg p-3 text-xs flex items-start gap-2"
+        >
+          <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="font-medium">{error}</p>
+        </div>
+      )}
 
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-3 text-xs flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-              <p className="font-medium">{error}</p>
-            </div>
-          )}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <label
+            htmlFor="merge-search"
+            className="block text-xs font-semibold text-[var(--color-text-heading)]"
+          >
+            Destination Incident ({currentIncidentStatus}) <span className="text-red-600">*</span>
+          </label>
 
-          {/* Destination Selector */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-[#0d2c20]">
-              Select Destination Incident (Status: {currentIncidentStatus}){' '}
-              <span className="text-red-500">*</span>
-            </label>
-
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-2.5" />
-              <input
-                type="text"
-                value={searchFilter}
-                onChange={(e) => setSearchFilter(e.target.value)}
-                placeholder="Filter destination incidents by ID or category..."
-                className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              />
-            </div>
-
-            <div className="max-h-40 overflow-y-auto border border-[#14221b]/15 rounded-xl divide-y divide-[#14221b]/10 bg-white">
-              {loadingCandidates ? (
-                <div className="p-4 text-center text-xs text-[#66736c]">
-                  Loading eligible incidents...
-                </div>
-              ) : filteredCandidates.length === 0 ? (
-                <div className="p-4 text-center text-xs text-[#66736c]">
-                  No eligible {currentIncidentStatus} incidents found for destination merge.
-                </div>
-              ) : (
-                filteredCandidates.map((cand) => {
-                  const isSelected = selectedTarget?.id === cand.id;
-                  return (
-                    <button
-                      key={cand.id}
-                      type="button"
-                      onClick={() => setSelectedTarget(cand)}
-                      className={`w-full text-left p-3 flex items-center justify-between text-xs transition cursor-pointer ${
-                        isSelected
-                          ? 'bg-blue-50/80 border-l-4 border-blue-600'
-                          : 'hover:bg-[#f4f4ec]/50'
-                      }`}
-                    >
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-[#0d2c20]">
-                            {cand.public_id}
-                          </span>
-                          <span className="text-[10px] bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded font-mono">
-                            {cand.category_code}
-                          </span>
-                          <span className="text-[10px] text-[#66736c]">
-                            {cand.report_count} report(s)
-                          </span>
-                        </div>
-                        {cand.safe_public_summary && (
-                          <p className="text-[11px] text-[#66736c] line-clamp-1">
-                            {cand.safe_public_summary}
-                          </p>
-                        )}
-                      </div>
-                      {isSelected && <Check className="w-4 h-4 text-blue-600 shrink-0" />}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          {/* Reason Input */}
-          <div>
-            <div className="flex justify-between items-center mb-1">
-              <label className="text-xs font-semibold text-[#0d2c20]">
-                Administrative Reason (Logged to Audit Trail){' '}
-                <span className="text-red-500">*</span>
-              </label>
-              <span className="text-[11px] text-[#66736c] font-mono">min 3 chars</span>
-            </div>
+          <div className="relative">
+            <Search
+              className="w-4 h-4 text-[var(--color-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
             <input
+              id="merge-search"
               type="text"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              disabled={loading}
-              className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              placeholder="e.g. Corroborates active fire at Science Complex verified by patrol"
+              value={searchFilter}
+              onChange={(e) => setSearchFilter(e.target.value)}
+              placeholder="Filter destination incidents by ID or category..."
+              className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg pl-9 pr-3 py-2 text-xs text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
             />
           </div>
+
+          <div className="max-h-44 overflow-y-auto border border-[var(--color-border-subtle)] rounded-lg divide-y divide-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]">
+            {loadingCandidates ? (
+              <div className="p-4 text-center text-xs text-[var(--color-text-secondary)]">
+                Loading eligible incidents...
+              </div>
+            ) : filteredCandidates.length === 0 ? (
+              <div className="p-4 text-center text-xs text-[var(--color-text-secondary)]">
+                No eligible {currentIncidentStatus} incidents found.
+              </div>
+            ) : (
+              filteredCandidates.map((cand) => {
+                const isSelected = selectedTarget?.id === cand.id;
+                return (
+                  <button
+                    key={cand.id}
+                    type="button"
+                    onClick={() => setSelectedTarget(cand)}
+                    className={`w-full min-h-[44px] text-left p-3 flex items-center justify-between text-xs transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[var(--color-bg-accent-subtle)] border-l-[3px] border-l-[var(--color-accent)]'
+                        : 'hover:bg-[var(--color-bg-subtle)]'
+                    }`}
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-semibold text-[var(--color-text-heading)]">
+                          {cand.public_id}
+                        </span>
+                        <span className="text-[11px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] text-[var(--color-text-heading)] px-1.5 py-0.5 rounded-md font-mono">
+                          {cand.category_code}
+                        </span>
+                        <span className="text-[11px] text-[var(--color-text-secondary)]">
+                          {cand.report_count} report(s)
+                        </span>
+                      </div>
+                      {cand.safe_public_summary && (
+                        <p className="text-[11px] text-[var(--color-text-secondary)] line-clamp-1">
+                          {cand.safe_public_summary}
+                        </p>
+                      )}
+                    </div>
+                    {isSelected && (
+                      <Check className="w-4 h-4 text-[var(--color-accent)] shrink-0" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
 
-        <div className="flex justify-end gap-2 pt-3 border-t border-[#14221b]/10 shrink-0">
+        <div>
+          <div className="flex justify-between items-center mb-1.5">
+            <label
+              htmlFor="merge-reason"
+              className="text-xs font-semibold text-[var(--color-text-heading)]"
+            >
+              Administrative Reason (Audit Trail) <span className="text-red-600">*</span>
+            </label>
+            <span className="text-xs text-[var(--color-text-secondary)] font-mono">min 3 chars</span>
+          </div>
+          <input
+            id="merge-reason"
+            type="text"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            disabled={loading}
+            className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg px-3.5 py-2 text-sm text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
+            placeholder="e.g. Corroborates active incident verified by patrol"
+          />
+        </div>
+
+        <div className="flex justify-end gap-2 pt-3 border-t border-[var(--color-border-subtle)]">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
+            className="min-h-[44px] px-4 py-2 text-xs font-medium text-[var(--color-text-heading)] bg-[var(--color-bg-surface)] hover:bg-[var(--color-bg-canvas)] border border-[var(--color-border-strong)] rounded-lg cursor-pointer"
           >
             Cancel
           </button>
           <button
-            type="button"
-            onClick={handleSubmit}
+            type="submit"
             disabled={loading || !selectedTarget || !isReasonValid}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-xl cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <GitMerge className="w-3.5 h-3.5" />
+            <GitMerge className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{loading ? 'Merging Report...' : 'Confirm Move & Merge'}</span>
           </button>
         </div>
-      </div>
-    </div>
+      </form>
+    </AdminDialogShell>
   );
 };

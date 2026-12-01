@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { KeyRound, X, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { KeyRound, AlertTriangle, ShieldCheck } from 'lucide-react';
 import type { AdminUserRecord } from '../../types/admin.js';
+import { AdminDialogShell } from '../common/AdminDialogShell.js';
 
 interface ResetPasswordDialogProps {
   isOpen: boolean;
@@ -22,7 +23,7 @@ export const ResetPasswordDialog: React.FC<ResetPasswordDialogProps> = ({
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  if (!isOpen || !user) return null;
+  if (!user) return null;
 
   const validatePassword = (pwd: string): string | null => {
     if (pwd.length < 12) return 'Password must be at least 12 characters.';
@@ -55,7 +56,6 @@ export const ResetPasswordDialog: React.FC<ResetPasswordDialogProps> = ({
         new_password: newPassword,
         reason: reason.trim() || undefined,
       });
-      // Clear password fields immediately
       setNewPassword('');
       setConfirmPassword('');
       setReason('');
@@ -73,108 +73,108 @@ export const ResetPasswordDialog: React.FC<ResetPasswordDialogProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#14221b]/10 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5 text-[#0d2c20]">
-            <div className="p-2 bg-amber-50 rounded-xl text-amber-700">
-              <KeyRound className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-[#0d2c20]">Reset Moderator Credentials</h3>
-              <span className="text-[11px] text-[#66736c] font-mono">Account: {user.username}</span>
-            </div>
-          </div>
+    <AdminDialogShell
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Reset Moderator Credentials"
+      subtitle={`Account: ${user.username}`}
+      icon={<KeyRound className="w-4 h-4 text-amber-700" aria-hidden="true" />}
+      disableClose={loading}
+    >
+      <div className="bg-amber-50/70 border border-amber-200 border-l-[3px] border-l-amber-600 text-amber-950 rounded-lg p-3.5 text-xs flex items-start gap-2.5">
+        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="leading-relaxed">
+          Resetting credentials immediately revokes all existing sessions for{' '}
+          <strong>{user.username}</strong>.
+        </p>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="bg-red-50/70 border border-red-200 border-l-[3px] border-l-red-600 text-red-900 rounded-lg p-3 text-xs flex items-start gap-2"
+        >
+          <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="font-medium">{error}</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-3.5">
+        <div>
+          <label
+            htmlFor="reset-pwd-new"
+            className="block text-xs font-semibold text-[var(--color-text-heading)] mb-1.5"
+          >
+            New Password <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="reset-pwd-new"
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            disabled={loading}
+            className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg px-3.5 py-2 text-sm text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
+            placeholder="Min 12 chars (upper, lower, digit, symbol)"
+            autoComplete="new-password"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="reset-pwd-confirm"
+            className="block text-xs font-semibold text-[var(--color-text-heading)] mb-1.5"
+          >
+            Confirm New Password <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="reset-pwd-confirm"
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            disabled={loading}
+            className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg px-3.5 py-2 text-sm text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
+            placeholder="Re-enter new password"
+            autoComplete="new-password"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="reset-pwd-reason"
+            className="block text-xs font-semibold text-[var(--color-text-heading)] mb-1.5"
+          >
+            Administrative Reason (Optional)
+          </label>
+          <input
+            id="reset-pwd-reason"
+            type="text"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            disabled={loading}
+            className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg px-3.5 py-2 text-sm text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
+            placeholder="e.g. Scheduled credential rotation"
+          />
+        </div>
+
+        <div className="flex justify-end gap-2 pt-3 border-t border-[var(--color-border-subtle)]">
           <button
+            type="button"
             onClick={handleClose}
             disabled={loading}
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg cursor-pointer"
+            className="min-h-[44px] px-4 py-2 text-xs font-medium text-[var(--color-text-heading)] bg-[var(--color-bg-surface)] hover:bg-[var(--color-bg-canvas)] border border-[var(--color-border-strong)] rounded-lg cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading || !newPassword || !confirmPassword}
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-amber-700 hover:bg-amber-800 rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{loading ? 'Updating Credentials...' : 'Reset Password'}</span>
           </button>
         </div>
-
-        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3 text-xs flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <p>
-            Resetting credentials will immediately revoke all existing sessions for{' '}
-            <strong>{user.username}</strong>. The moderator will be required to log in with the new
-            password.
-          </p>
-        </div>
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-3 text-xs flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-            <p className="font-medium">{error}</p>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div>
-            <label className="block text-xs font-semibold text-[#0d2c20] mb-1">
-              New Password <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              disabled={loading}
-              className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              placeholder="Min 12 chars (upper, lower, digit, symbol)"
-              autoComplete="new-password"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#0d2c20] mb-1">
-              Confirm New Password <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={loading}
-              className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              placeholder="Re-enter new password"
-              autoComplete="new-password"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#0d2c20] mb-1">
-              Administrative Reason (Optional)
-            </label>
-            <input
-              type="text"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              disabled={loading}
-              className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              placeholder="e.g. Scheduled credential rotation / password recovery"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#14221b]/10">
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={loading}
-              className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading || !newPassword || !confirmPassword}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-amber-700 hover:bg-amber-800 rounded-xl cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{loading ? 'Updating Credentials...' : 'Reset Password'}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </AdminDialogShell>
   );
 };

@@ -50,33 +50,80 @@ export const ReviewQueue: React.FC<ReviewQueueProps> = ({ onInspect, refreshTrig
     { key: 'ALL', label: 'All Incidents', count: data.counts.all },
     { key: 'PENDING', label: 'Pending Review', count: data.counts.pending },
     { key: 'UNDER_REVIEW', label: 'Under Review', count: data.counts.under_review },
-    { key: 'ACTIVE', label: 'Active Public Notices', count: data.counts.active },
+    { key: 'ACTIVE', label: 'Active Notices', count: data.counts.active },
     { key: 'RESOLVED', label: 'Resolved', count: data.counts.resolved },
     { key: 'REJECTED', label: 'Rejected', count: data.counts.rejected },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Filters and Tabs */}
-      <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-[#14221b]/10 p-4 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#14221b]/10 pb-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+      {/* Page Title */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--color-text-heading)]">
+            Incident Moderation Queue
+          </h2>
+          <p className="text-xs sm:text-[13px] text-[var(--color-text-secondary)] mt-0.5">
+            Triage incoming student reports, verify campus safety notices, and manage incident lifecycles.
+          </p>
+        </div>
+      </div>
+
+      {/* Unified Segmented Overview Strip */}
+      <section
+        aria-label="Incident queue overview"
+        className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[var(--color-border-subtle)] overflow-hidden"
+      >
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[var(--color-text-secondary)]">Pending Review</p>
+          <p className="text-2xl font-semibold font-mono tracking-tight text-amber-800 mt-1">
+            {data.counts.pending}
+          </p>
+        </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[var(--color-text-secondary)]">Under Review</p>
+          <p className="text-2xl font-semibold font-mono tracking-tight text-indigo-800 mt-1">
+            {data.counts.under_review}
+          </p>
+        </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[var(--color-text-secondary)]">Active Notices</p>
+          <p className="text-2xl font-semibold font-mono tracking-tight text-emerald-800 mt-1">
+            {data.counts.active}
+          </p>
+        </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[var(--color-text-secondary)]">Resolved</p>
+          <p className="text-2xl font-semibold font-mono tracking-tight text-[var(--color-text-heading)] mt-1">
+            {data.counts.resolved}
+          </p>
+        </div>
+      </section>
+
+      {/* Filters and Tabs Toolbar */}
+      <div className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] divide-y divide-[var(--color-border-subtle)]">
+        <div className="p-3 sm:px-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Status filters">
             {tabs.map((tab) => {
               const active = statusFilter === tab.key;
               return (
                 <button
                   key={tab.key}
+                  type="button"
+                  aria-pressed={active}
                   onClick={() => setStatusFilter(tab.key)}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                  className={`min-h-[44px] flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#0d2c20] text-white shadow-sm'
-                      : 'text-[#66736c] hover:bg-[#f4f4ec] hover:text-[#0d2c20]'
+                      ? 'bg-[var(--color-accent)] text-[var(--color-text-on-accent)] font-semibold'
+                      : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-canvas)] hover:text-[var(--color-text-heading)]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      active ? 'bg-white/20 text-white' : 'bg-[#f4f4ec] text-[#0d2c20]'
+                    className={`text-[11px] px-1.5 py-0.5 rounded-md font-mono ${
+                      active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-heading)] border border-[var(--color-border-subtle)]'
                     }`}
                   >
                     {tab.count}
@@ -87,28 +134,31 @@ export const ReviewQueue: React.FC<ReviewQueueProps> = ({ onInspect, refreshTrig
           </div>
 
           <button
+            type="button"
             onClick={loadQueue}
             disabled={loading}
-            className="flex items-center gap-1.5 text-xs text-[#0d2c20] hover:text-black bg-[#f4f4ec] hover:bg-[#eaeae2] px-3 py-1.5 rounded-xl font-medium transition cursor-pointer disabled:opacity-50"
+            className="min-h-[44px] flex items-center gap-1.5 text-xs text-[var(--color-text-heading)] bg-[var(--color-bg-subtle)] hover:bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] px-3.5 py-2 rounded-lg font-medium transition-colors cursor-pointer disabled:opacity-50"
             title="Refresh queue"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Refresh</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-xs text-[#66736c]">
-            <Filter className="w-3.5 h-3.5" />
-            <span className="font-semibold uppercase tracking-wider text-[11px] text-[#0d2c20]">
-              Category:
-            </span>
-          </div>
+        <div className="px-4 py-2.5 bg-[var(--color-bg-subtle)] rounded-b-xl flex items-center gap-3">
+          <label
+            htmlFor="category-filter"
+            className="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)] font-medium"
+          >
+            <Filter className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Category</span>
+          </label>
 
           <select
+            id="category-filter"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-[#f4f4ec]/80 border border-[#14221b]/15 rounded-xl px-3 py-1.5 text-xs text-[#0d2c20] font-medium focus:outline-none focus:ring-2 focus:ring-[#0d2c20] cursor-pointer"
+            className="min-h-[44px] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] rounded-lg px-3 py-1.5 text-xs text-[var(--color-text-heading)] font-medium focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)] cursor-pointer"
           >
             <option value="">All Categories</option>
             <option value="FIRE_OR_SMOKE">Fire or Smoke</option>
@@ -122,35 +172,40 @@ export const ReviewQueue: React.FC<ReviewQueueProps> = ({ onInspect, refreshTrig
 
       {/* Error state */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 text-xs font-semibold">
+        <div
+          role="alert"
+          className="bg-red-50/70 border border-red-200 border-l-[3px] border-l-red-600 text-red-900 rounded-xl p-4 text-xs font-medium"
+        >
           Error: {error}
         </div>
       )}
 
       {/* Loading state */}
       {loading && data.items.length === 0 && (
-        <div className="text-center py-16 text-sm text-[#66736c] space-y-2">
-          <RefreshCw className="w-6 h-6 mx-auto animate-spin text-[#0d2c20]" />
-          <p>Loading incident queue...</p>
+        <div className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] text-center py-14 text-sm text-[var(--color-text-secondary)] space-y-2">
+          <RefreshCw className="w-5 h-5 mx-auto animate-spin text-[var(--color-accent)]" aria-hidden="true" />
+          <p className="text-xs font-medium">Loading incident queue...</p>
         </div>
       )}
 
       {/* Empty State */}
       {!loading && data.items.length === 0 && (
-        <div className="bg-white/80 rounded-3xl border border-[#14221b]/10 p-12 text-center space-y-3">
-          <div className="p-3 bg-[#f4f4ec] text-[#66736c] rounded-2xl inline-block">
-            <Inbox className="w-8 h-8" />
+        <div className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] p-12 text-center space-y-2.5">
+          <div className="w-10 h-10 mx-auto bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] rounded-lg flex items-center justify-center">
+            <Inbox className="w-5 h-5" aria-hidden="true" />
           </div>
-          <h3 className="text-base font-bold text-[#0d2c20]">No Incidents Found</h3>
-          <p className="text-xs text-[#66736c] max-w-sm mx-auto leading-relaxed">
-            There are currently no incidents matching the selected filter criteria. When new public
-            reports arrive, they will appear here for triage.
+          <h3 className="text-[15px] font-semibold text-[var(--color-text-heading)]">
+            No Incidents Found
+          </h3>
+          <p className="text-xs text-[var(--color-text-secondary)] max-w-sm mx-auto leading-relaxed">
+            No incidents match the current filter criteria. New incoming reports will appear here for
+            triage.
           </p>
         </div>
       )}
 
-      {/* Incident Cards List */}
-      <div className="space-y-4">
+      {/* Incident List */}
+      <div className="space-y-3">
         {data.items.map((incident: IncidentSummary) => (
           <IncidentCard key={incident.id} incident={incident} onInspect={onInspect} />
         ))}

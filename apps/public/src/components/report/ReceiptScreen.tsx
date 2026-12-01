@@ -142,41 +142,41 @@ export const ReceiptScreen: React.FC<ReceiptScreenProps> = ({ receipt, onReset }
     switch (status) {
       case 'RECEIVED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-900 border border-blue-200">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-900 border border-blue-200">
             <Clock className="w-3.5 h-3.5" aria-hidden="true" />
             <span>RECEIVED</span>
           </span>
         );
       case 'UNDER_REVIEW':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
-            <Radio className="w-3.5 h-3.5 animate-pulse" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200">
+            <Radio className="w-3.5 h-3.5" aria-hidden="true" />
             <span>UNDER REVIEW</span>
           </span>
         );
       case 'PUBLISHED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-200">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-900 border border-emerald-200">
             <CheckCircle className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
             <span>PUBLISHED (ACTIVE)</span>
           </span>
         );
       case 'RESOLVED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
             <FileCheck2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>RESOLVED</span>
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-800 border border-slate-300">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
             <span>CLOSED (NOT PUBLISHED)</span>
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
             {status}
           </span>
         );
@@ -184,174 +184,170 @@ export const ReceiptScreen: React.FC<ReceiptScreenProps> = ({ receipt, onReset }
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200 max-w-2xl mx-auto">
-      {/* Campus Safety Notice */}
-      <div
-        role="alert"
-        className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 text-amber-950 shadow-xs space-y-2"
-      >
-        <div className="flex items-center gap-2.5">
-          <ShieldAlert className="w-6 h-6 text-amber-700 shrink-0" aria-hidden="true" />
-          <h2 className="text-base sm:text-lg font-bold tracking-tight text-amber-900">
-            Campus Safety Notice
-          </h2>
-        </div>
-        <p className="text-xs sm:text-sm text-amber-800 leading-relaxed pl-8">
-          Reports submitted here are sent directly to the Campus Safety review team. In an immediate
-          life-threatening emergency, call campus security directly.
-        </p>
-      </div>
-
-      {/* Main Receipt Card */}
-      <div className="bg-white border border-[#14221b]/10 rounded-3xl p-6 sm:p-7 shadow-sm space-y-6">
-        <div className="flex items-center justify-between border-b border-[#14221b]/10 pb-4">
-          <div className="flex items-center gap-2.5">
-            <CheckCircle className="w-6 h-6 text-emerald-700" aria-hidden="true" />
+    <div className="space-y-6 max-w-2xl mx-auto">
+      {/* Main Receipt Sheet */}
+      <div className="bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] rounded-xl divide-y divide-[var(--color-border-subtle)]">
+        <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-[var(--color-bg-accent-subtle)] text-[var(--color-accent)] flex items-center justify-center shrink-0">
+              <CheckCircle className="w-5 h-5" aria-hidden="true" />
+            </div>
             <div>
-              <h3 className="text-lg font-bold text-[#0d2c20]">Report Submitted</h3>
-              <p className="text-xs text-[#52635a]">
-                Your report has been received by Campus Safety.
+              <h2 className="text-[16px] font-semibold text-[var(--color-text-heading)]">
+                Report Received
+              </h2>
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Sent to the Campus Safety review team.
               </p>
             </div>
           </div>
           {renderStatusBadge(currentStatus)}
         </div>
 
-        {/* Prominent Human-Friendly Reference */}
-        <div className="bg-[#edf6ef] border border-[#174b32]/20 rounded-2xl p-4 sm:p-5 space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#174b32]">
-            Report Reference Number
-          </span>
-          <div className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-[#0d2c20]">
-            {shortRef}
+        {/* Reference Number Block */}
+        <div className="p-5 sm:p-6 bg-[var(--color-bg-subtle)] space-y-3">
+          <div>
+            <span className="text-xs font-medium text-[var(--color-text-secondary)] block">
+              Report Reference Number
+            </span>
+            <div className="text-2xl sm:text-3xl font-semibold font-mono tracking-tight text-[var(--color-text-heading)] mt-1">
+              {shortRef}
+            </div>
+            <p className="text-xs text-[var(--color-text-secondary)] mt-1">
+              Quote this reference if you contact campus security about this incident.
+            </p>
           </div>
-          <p className="text-xs text-[#52635a] pt-1">
-            Quote this reference if you contact campus security about this incident.
-          </p>
-          <div className="pt-2">
+          <div>
             <Button
               type="button"
               variant="primary"
               onClick={handleCheckStatus}
               disabled={isRefreshing}
-              className="w-full sm:w-auto justify-center text-xs py-2 px-4 shadow-2xs"
+              className="w-full sm:w-auto justify-center text-xs"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 mr-1.5 ${isRefreshing ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
-              <span>{isRefreshing ? 'Checking Status...' : 'Track My Report Status'}</span>
+              <span>{isRefreshing ? 'Checking Status...' : 'Track Report Status'}</span>
             </Button>
           </div>
         </div>
 
-        {/* Technical Verification Details (Collapsible) */}
-        <details className="group border border-[#14221b]/10 rounded-2xl p-4 bg-[#f4f4ec]/60">
-          <summary className="cursor-pointer font-semibold text-xs sm:text-sm text-[#0d2c20] flex items-center justify-between select-none">
-            <span>Technical Verification Details</span>
-            <span className="text-xs text-[#174b32] font-medium group-open:hidden">Show</span>
-            <span className="text-xs text-[#174b32] font-medium hidden group-open:inline">
-              Hide
-            </span>
-          </summary>
-          <div className="mt-3 space-y-3 pt-3 border-t border-[#14221b]/10 text-xs font-mono">
-            <div>
-              <span className="text-[#52635a] block uppercase text-[10px] tracking-wider mb-0.5">
-                Full Receipt Identifier
-              </span>
-              <div className="p-2.5 bg-white rounded-xl text-[#0d2c20] break-all border border-[#14221b]/5 select-all">
-                {receipt.receipt_id}
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center justify-between mb-0.5">
-                <span className="text-[#52635a] uppercase text-[10px] tracking-wider">
-                  Security Access Key
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowToken(!showToken)}
-                  className="text-[#174b32] hover:text-[#0d2c20] font-sans text-xs flex items-center gap-1 cursor-pointer"
-                >
-                  {showToken ? (
-                    <>
-                      <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Mask</span>
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Reveal</span>
-                    </>
-                  )}
-                </button>
-              </div>
-              <div className="p-2.5 bg-white rounded-xl text-[#0d2c20] break-all border border-[#14221b]/5 select-all">
-                {showToken ? receipt.receipt_token : 'tok_••••••••••••••••••••••••••••••••'}
-              </div>
-            </div>
-            <div className="flex items-center justify-between pt-1 text-[11px] text-[#52635a]">
-              <span>Timestamp:</span>
-              <span className="text-[#0d2c20]">
-                {new Date(receipt.received_at).toLocaleString()}
-              </span>
-            </div>
+        {/* Actions */}
+        <div className="p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCopy}
+              className="flex-1 justify-center text-xs sm:text-sm"
+            >
+              <Copy className="w-4 h-4 mr-2" aria-hidden="true" />
+              <span>{copied ? 'Copied Reference' : 'Copy Reference'}</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleDownload}
+              className="flex-1 justify-center text-xs sm:text-sm"
+            >
+              <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+              <span>Download Receipt (.txt)</span>
+            </Button>
           </div>
-        </details>
 
-        {/* Copy and Save Actions */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleCopy}
-            className="flex-1 justify-center py-2.5 text-xs sm:text-sm"
-          >
-            <Copy className="w-4 h-4 mr-2" aria-hidden="true" />
-            <span>{copied ? 'Copied Reference!' : 'Copy Reference'}</span>
-          </Button>
+          {/* Technical Verification Details (Collapsible) */}
+          <details className="group border border-[var(--color-border-subtle)] rounded-lg px-4 py-2 bg-[var(--color-bg-subtle)]">
+            <summary className="cursor-pointer min-h-[44px] font-medium text-xs sm:text-sm text-[var(--color-text-heading)] flex items-center justify-between select-none rounded-lg">
+              <span>Technical Verification Details</span>
+              <span className="text-xs text-[var(--color-accent)] font-medium group-open:hidden">Show</span>
+              <span className="text-xs text-[var(--color-accent)] font-medium hidden group-open:inline">
+                Hide
+              </span>
+            </summary>
+            <div className="mt-2 space-y-3 pt-3 pb-2 border-t border-[var(--color-border-subtle)] text-xs font-mono">
+              <div>
+                <span className="text-[var(--color-text-secondary)] block text-xs font-sans mb-1">
+                  Full Receipt Identifier
+                </span>
+                <div className="p-2.5 bg-[var(--color-bg-surface)] rounded-lg text-[var(--color-text-heading)] break-all border border-[var(--color-border-subtle)] select-all">
+                  {receipt.receipt_id}
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[var(--color-text-secondary)] text-xs font-sans">
+                    Security Access Key
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowToken(!showToken)}
+                    className="min-h-[44px] px-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-sans text-xs font-medium flex items-center gap-1 cursor-pointer rounded-lg"
+                  >
+                    {showToken ? (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Mask</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Reveal</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="p-2.5 bg-[var(--color-bg-surface)] rounded-lg text-[var(--color-text-heading)] break-all border border-[var(--color-border-subtle)] select-all">
+                  {showToken ? receipt.receipt_token : 'tok_••••••••••••••••••••••••••••••••'}
+                </div>
+              </div>
+              <div className="flex items-center justify-between pt-1 text-xs font-sans text-[var(--color-text-secondary)]">
+                <span>Timestamp</span>
+                <span className="text-[var(--color-text-heading)] font-mono">
+                  {new Date(receipt.received_at).toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </details>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleDownload}
-            className="flex-1 justify-center py-2.5 text-xs sm:text-sm"
-          >
-            <Download className="w-4 h-4 mr-2" aria-hidden="true" />
-            <span>Download Receipt (.txt)</span>
-          </Button>
-        </div>
-
-        {/* Session Storage Privacy Note */}
-        <div className="p-3.5 bg-blue-50/70 border border-blue-200 rounded-2xl text-xs text-blue-900 leading-relaxed flex items-start justify-between gap-3">
-          <div>
-            <p className="font-semibold mb-0.5">Session Security:</p>
-            {savedInSession ? (
-              <p>
-                Credentials are saved only for this browser session so you can track status while this tab is open. Bearer tokens are never stored permanently in localStorage.
+          {/* Session Storage Privacy Note */}
+          <div className="p-3.5 bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg text-xs text-[var(--color-text-secondary)] leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p className="font-semibold text-[var(--color-text-heading)] mb-0.5">
+                Session Security
               </p>
-            ) : (
-              <p>Session credentials cleared. This browser tab no longer retains access keys.</p>
+              {savedInSession ? (
+                <p>
+                  Credentials stay only in this browser tab session and are never persisted in
+                  localStorage.
+                </p>
+              ) : (
+                <p>Session credentials cleared. This browser tab no longer retains access keys.</p>
+              )}
+            </div>
+            {savedInSession && (
+              <button
+                type="button"
+                onClick={handleClearFromSession}
+                className="min-h-[44px] px-2 text-xs text-rose-700 hover:text-rose-900 font-semibold underline shrink-0 cursor-pointer self-start sm:self-center rounded-lg"
+              >
+                Clear from session
+              </button>
             )}
           </div>
-          {savedInSession && (
-            <button
-              type="button"
-              onClick={handleClearFromSession}
-              className="text-xs text-rose-700 hover:text-rose-900 font-semibold underline shrink-0 cursor-pointer"
-            >
-              Clear from this session
-            </button>
-          )}
         </div>
       </div>
 
-      {/* Live Status Tracking Card */}
-      <div className="bg-white border border-[#14221b]/10 rounded-3xl p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+      {/* Live Status Tracking Sheet */}
+      <div className="bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] rounded-xl p-5 space-y-3">
+        <div className="flex items-center justify-between gap-3">
           <div>
-            <h4 className="text-sm font-bold text-[#0d2c20]">Report Review Status</h4>
-            <p className="text-xs text-[#52635a]">{statusMessage}</p>
+            <h3 className="text-sm font-semibold text-[var(--color-text-heading)]">
+              Report Review Status
+            </h3>
+            <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{statusMessage}</p>
           </div>
           <Button
             type="button"
@@ -359,7 +355,7 @@ export const ReceiptScreen: React.FC<ReceiptScreenProps> = ({ receipt, onReset }
             size="sm"
             onClick={handleCheckStatus}
             disabled={isRefreshing}
-            className="text-xs"
+            className="text-xs shrink-0"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 mr-1.5 ${isRefreshing ? 'animate-spin' : ''}`}
@@ -370,29 +366,34 @@ export const ReceiptScreen: React.FC<ReceiptScreenProps> = ({ receipt, onReset }
         </div>
 
         {advisoryId && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
-            <span className="font-bold">Public Campus Advisory Reference: </span>
+          <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg text-xs text-emerald-900">
+            <span className="font-semibold">Public Campus Advisory Reference: </span>
             <span className="font-mono">{advisoryId}</span>
           </div>
         )}
 
         {statusError && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-900">
+          <div role="alert" className="p-3 bg-red-50/70 border border-red-200 rounded-lg text-xs text-red-900">
             {statusError}
           </div>
         )}
       </div>
 
-      {/* Start New Report */}
-      <div className="pt-2">
+      {/* Emergency Note & Start New Report */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)] px-1">
+          <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+          <span>In an immediate life-threatening emergency, call campus security directly.</span>
+        </div>
+
         <Button
           type="button"
           variant="primary"
           size="lg"
           onClick={onReset}
-          className="w-full justify-center py-3.5 text-base shadow-sm"
+          className="w-full justify-center"
         >
-          <PlusCircle className="w-5 h-5 mr-2" aria-hidden="true" />
+          <PlusCircle className="w-4 h-4 mr-2" aria-hidden="true" />
           <span>Submit Another Report</span>
         </Button>
       </div>

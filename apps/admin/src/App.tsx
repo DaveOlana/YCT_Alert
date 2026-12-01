@@ -60,8 +60,8 @@ export const App: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f4f4ec] flex items-center justify-center text-sm text-[#66736c] gap-2">
-        <ShieldAlert className="w-6 h-6 animate-spin text-[#0d2c20]" />
+      <div className="min-h-screen bg-[var(--color-bg-canvas)] flex items-center justify-center text-sm text-[var(--color-text-secondary)] gap-2.5">
+        <ShieldAlert className="w-5 h-5 animate-spin text-[var(--color-accent)]" aria-hidden="true" />
         <span>Verifying security session...</span>
       </div>
     );
@@ -69,17 +69,17 @@ export const App: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#f4f4ec] flex flex-col justify-between">
-        <div className="py-6 px-4">
+      <div className="min-h-screen bg-[var(--color-bg-canvas)] flex flex-col justify-between">
+        <main className="py-8 px-4 flex-1 flex flex-col justify-center">
           <LoginForm onSuccess={(user) => setCurrentUser(user)} />
-        </div>
+        </main>
         <AdminFooter />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f4ec] text-[#14221b] flex flex-col justify-between">
+    <div className="min-h-screen bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] flex flex-col justify-between">
       <div>
         <AdminHeader
           user={currentUser}
@@ -91,30 +91,37 @@ export const App: React.FC = () => {
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Mobile Navigation Bar */}
           {currentUser.role === 'SUPERADMIN' && (
-            <div className="sm:hidden flex items-center gap-2 mb-6 bg-white p-2 rounded-2xl border border-[#14221b]/10">
+            <nav
+              aria-label="Mobile sections"
+              className="sm:hidden flex items-center gap-1.5 mb-6 bg-[var(--color-bg-surface)] p-1.5 rounded-xl border border-[var(--color-border-subtle)]"
+            >
               <button
+                type="button"
+                aria-current={activeTab === 'INCIDENTS' ? 'page' : undefined}
                 onClick={() => setActiveTab('INCIDENTS')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`flex-1 min-h-[44px] flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === 'INCIDENTS'
-                    ? 'bg-[#0d2c20] text-white shadow-xs'
-                    : 'text-[#66736c] hover:bg-[#f4f4ec]'
+                    ? 'bg-[var(--color-accent)] text-[var(--color-text-on-accent)]'
+                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-canvas)]'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Incident Queue</span>
               </button>
               <button
+                type="button"
+                aria-current={activeTab === 'USERS' ? 'page' : undefined}
                 onClick={() => setActiveTab('USERS')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`flex-1 min-h-[44px] flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === 'USERS'
-                    ? 'bg-[#0d2c20] text-white shadow-xs'
-                    : 'text-[#66736c] hover:bg-[#f4f4ec]'
+                    ? 'bg-[var(--color-accent)] text-[var(--color-text-on-accent)]'
+                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-canvas)]'
                 }`}
               >
-                <Users className="w-3.5 h-3.5" />
+                <Users className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>User Governance</span>
               </button>
-            </div>
+            </nav>
           )}
 
           {activeTab === 'USERS' && currentUser.role === 'SUPERADMIN' ? (
@@ -127,7 +134,6 @@ export const App: React.FC = () => {
 
       <AdminFooter />
 
-      {/* Incident Inspection Modal */}
       {modalOpen && (
         <IncidentDetailModal
           isOpen={modalOpen}
@@ -143,8 +149,8 @@ export const App: React.FC = () => {
 
       {modalLoading && (
         <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center">
-          <div className="bg-white p-4 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-semibold text-[#0d2c20]">
-            <ShieldAlert className="w-5 h-5 animate-spin" />
+          <div className="bg-[var(--color-bg-surface)] px-5 py-4 rounded-xl border border-[var(--color-border-subtle)] shadow-lg flex items-center gap-3 text-xs font-semibold text-[var(--color-text-heading)]">
+            <ShieldAlert className="w-4 h-4 animate-spin text-[var(--color-accent)]" aria-hidden="true" />
             <span>Loading incident details...</span>
           </div>
         </div>

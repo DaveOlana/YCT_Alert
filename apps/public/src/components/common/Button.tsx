@@ -16,20 +16,22 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center justify-center font-semibold rounded-2xl transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#174b32] focus-visible:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed select-none min-h-[44px]';
+    'inline-flex items-center justify-center font-medium rounded-lg transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed select-none min-h-[44px]';
 
   const variants = {
-    primary: 'bg-[#174b32] text-white hover:bg-[#0f3423] active:bg-[#0a2317] shadow-xs',
-    secondary: 'bg-[#dcecdf] text-[#174b32] hover:bg-[#cbdec9] active:bg-[#b9cfb7]',
+    primary:
+      'bg-[var(--color-accent)] text-[var(--color-text-on-accent)] hover:bg-[var(--color-accent-hover)] active:opacity-95',
+    secondary:
+      'bg-[var(--color-bg-canvas)] text-[var(--color-text-heading)] border border-[var(--color-border-subtle)] hover:bg-[#ebebee]',
     outline:
-      'border border-[#14221b]/20 bg-white text-[#14221b] hover:bg-[#f4f4ec] active:bg-[#e8e8dc]',
-    danger: 'bg-red-700 text-white hover:bg-red-800 active:bg-red-900 shadow-xs',
+      'border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] text-[var(--color-text-heading)] hover:bg-[var(--color-bg-subtle)]',
+    danger: 'bg-red-700 text-white hover:bg-red-800',
   }[variant];
 
   const sizes = {
     sm: 'text-xs px-3.5 py-2',
-    md: 'text-sm px-5 py-2.5',
-    lg: 'text-base px-6 py-3',
+    md: 'text-sm px-4 py-2.5',
+    lg: 'text-[15px] font-semibold px-5 py-3',
   }[size];
 
   return (

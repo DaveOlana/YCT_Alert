@@ -1,20 +1,79 @@
 @import 'tailwindcss';
 
+/* ==========================================================================
+   YCT Alert Admin Portal — Apple-Inspired Minimal Design System
+   3-Tier Tokens: Primitives -> Semantic Roles -> Component Tokens
+   ========================================================================== */
+
 :root {
-  --color-admin-brand: #0d2c20;
-  --color-admin-paper: #f4f4ec;
-  --color-admin-ink: #14221b;
+  /* Tier 1: Primitives */
+  --primitive-alabaster: #f5f5f7;
+  --primitive-white: #ffffff;
+  --primitive-surface-subtle: #f9f9fb;
+  --primitive-ink-950: #1d1d1f;
+  --primitive-ink-700: #424245;
+  --primitive-ink-500: #6e6e73;
+  --primitive-accent-950: #0f3221;
+  --primitive-accent-900: #14402b;
+  --primitive-accent-tint: #f2f6f3;
+
+  /* Tier 2: Semantic Roles */
+  --color-admin-brand: var(--primitive-accent-900);
+  --color-admin-paper: var(--primitive-alabaster);
+  --color-admin-ink: var(--primitive-ink-950);
+
+  --color-bg-canvas: var(--primitive-alabaster);
+  --color-bg-surface: var(--primitive-white);
+  --color-bg-subtle: var(--primitive-surface-subtle);
+  --color-bg-accent-subtle: var(--primitive-accent-tint);
+
+  --color-text-primary: var(--primitive-ink-950);
+  --color-text-heading: var(--primitive-ink-950);
+  --color-text-secondary: var(--primitive-ink-500);
+  --color-text-on-accent: var(--primitive-white);
+
+  --color-accent: var(--primitive-accent-900);
+  --color-accent-hover: var(--primitive-accent-950);
+  --color-border-subtle: rgba(0, 0, 0, 0.08);
+  --color-border-strong: rgba(0, 0, 0, 0.16);
+
+  /* Tier 3: Component & Interaction Tokens */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --focus-ring-color: var(--primitive-accent-900);
+  --radius-sheet: 0.75rem;
+  --radius-control: 0.5rem;
+  --radius-tag: 0.375rem;
+  --touch-target-min: 44px;
 }
 
-body {
-  font-family:
-    'Inter',
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    sans-serif;
-  background-color: var(--color-admin-paper);
-  color: var(--color-admin-ink);
-  margin: 0;
-  padding: 0;
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    line-height: 1.5;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

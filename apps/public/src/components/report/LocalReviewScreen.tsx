@@ -64,21 +64,21 @@ export const LocalReviewScreen: React.FC<LocalReviewScreenProps> = ({
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Prominent Local Review Preview Banner */}
+    <div className="space-y-6">
+      {/* Review Banner */}
       <div
-        role="alert"
-        className="bg-blue-50 border-2 border-blue-400 rounded-2xl p-5 text-blue-950 shadow-xs space-y-2"
+        role="status"
+        className="bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] border-l-[3px] border-l-[var(--color-accent)] rounded-xl p-4 sm:p-5 space-y-1.5"
       >
         <div className="flex items-center gap-2.5">
-          <CheckCircle2 className="w-6 h-6 text-blue-700 shrink-0" aria-hidden="true" />
-          <h2 className="text-base sm:text-lg font-bold tracking-tight text-blue-900">
+          <CheckCircle2 className="w-5 h-5 text-[var(--color-accent)] shrink-0" aria-hidden="true" />
+          <h2 className="text-[15px] sm:text-base font-semibold tracking-[-0.01em] text-[var(--color-text-heading)]">
             Review Your Report Before Submitting
           </h2>
         </div>
-        <p className="text-xs sm:text-sm text-blue-800 leading-relaxed pl-8">
-          Please check your report details below. When you submit, the Campus Safety team receives
-          your report and you will get a reference number to track its review status.
+        <p className="text-xs sm:text-[13px] text-[var(--color-text-secondary)] leading-relaxed pl-7">
+          Please confirm your report details below. Upon submission, Campus Safety receives your
+          report and generates a tracking reference number.
         </p>
       </div>
 
@@ -86,21 +86,21 @@ export const LocalReviewScreen: React.FC<LocalReviewScreenProps> = ({
       {submissionError && (
         <div
           role="alert"
-          className="bg-amber-50 border-2 border-amber-500 rounded-2xl p-5 text-amber-950 shadow-xs space-y-3"
+          className="bg-amber-50/70 border border-amber-200 border-l-[3px] border-l-amber-600 rounded-xl p-4 sm:p-5 text-amber-950 space-y-3"
         >
           <div className="flex items-center gap-2.5">
             {submissionError.isNetworkUncertain ? (
-              <WifiOff className="w-6 h-6 text-amber-700 shrink-0" aria-hidden="true" />
+              <WifiOff className="w-5 h-5 text-amber-700 shrink-0" aria-hidden="true" />
             ) : (
-              <AlertTriangle className="w-6 h-6 text-amber-700 shrink-0" aria-hidden="true" />
+              <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0" aria-hidden="true" />
             )}
-            <h3 className="text-sm sm:text-base font-bold text-amber-900">
+            <h3 className="text-sm font-semibold text-amber-900">
               {submissionError.isNetworkUncertain
                 ? 'Network Connection Interrupted (Status Uncertain)'
                 : 'Submission Could Not Be Completed'}
             </h3>
           </div>
-          <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
+          <p className="text-xs sm:text-[13px] text-amber-900 leading-relaxed">
             {submissionError.message}
           </p>
           {submissionError.isNetworkUncertain && (
@@ -127,90 +127,86 @@ export const LocalReviewScreen: React.FC<LocalReviewScreenProps> = ({
         </div>
       )}
 
-      {/* Summary Card */}
-      <div className="bg-white border border-[#14221b]/10 rounded-3xl p-6 shadow-sm space-y-6">
-        <div className="flex items-center justify-between border-b border-[#14221b]/10 pb-4">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-700" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#0d2c20]">Report Details</h3>
-          </div>
-          <span className="text-xs font-mono bg-[#dcecdf] text-[#174b32] px-2.5 py-1 rounded-full font-medium">
-            Ready to Submit
+      {/* Grouped Summary Sheet */}
+      <div className="bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] rounded-xl divide-y divide-[var(--color-border-subtle)]">
+        <div className="px-5 py-4 flex items-center justify-between">
+          <h3 className="text-[15px] font-semibold text-[var(--color-text-heading)]">
+            Report Summary
+          </h3>
+          <span className="text-[11px] font-medium bg-[var(--color-bg-accent-subtle)] text-[var(--color-accent)] border border-[var(--color-accent)]/20 px-2 py-0.5 rounded-md">
+            Ready to submit
           </span>
         </div>
 
-        {/* Category Section */}
-        <div className="space-y-1.5">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#52635a]">
-            Selected Category
-          </p>
-          <div className="flex items-center justify-between p-3.5 bg-[#f4f4ec] rounded-2xl">
-            <span className="text-sm font-semibold text-[#0d2c20]">
+        {/* Category Row */}
+        <div className="p-5 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-[var(--color-text-secondary)]">Category</p>
+            <p className="text-sm font-semibold text-[var(--color-text-heading)] mt-0.5">
               {categoryMeta?.label ?? 'None'}
-            </span>
-            {categoryMeta && (
-              <span className="text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full bg-white border border-[#14221b]/10 text-[#0d2c20]">
-                {categoryMeta.urgencyLevel} Priority
-              </span>
-            )}
+            </p>
           </div>
+          {categoryMeta && (
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] text-[var(--color-text-heading)]">
+              {categoryMeta.urgencyLevel} Priority
+            </span>
+          )}
         </div>
 
-        {/* Location Section */}
-        <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#52635a]">
-            Incident Location
-          </p>
-          <div className="space-y-2 text-xs">
+        {/* Location Row */}
+        <div className="p-5 space-y-3">
+          <p className="text-xs font-medium text-[var(--color-text-secondary)]">Incident Location</p>
+          <div className="space-y-2.5 text-xs">
             {formData.incident_location.place_name_snapshot && (
-              <div className="flex items-start gap-2.5 p-3 bg-[#f4f4ec] rounded-xl text-[#0d2c20]">
-                <Building2 className="w-4 h-4 text-[#174b32] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="flex items-start gap-2.5 text-[var(--color-text-heading)]">
+                <Building2 className="w-4 h-4 text-[var(--color-accent)] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <span className="font-semibold block">Campus Building or Area:</span>
-                  <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                    <span>{formData.incident_location.place_name_snapshot}</span>
-                  </div>
+                  <span className="font-medium text-[var(--color-text-secondary)] block">
+                    Campus Building or Area
+                  </span>
+                  <span className="text-sm font-medium mt-0.5 block">
+                    {formData.incident_location.place_name_snapshot}
+                  </span>
                 </div>
               </div>
             )}
 
             {formData.incident_location.latitude && formData.incident_location.longitude && (
-              <div className="p-3 bg-[#f4f4ec] rounded-xl text-[#0d2c20] space-y-2">
+              <div className="p-3 bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg text-[var(--color-text-heading)] space-y-2">
                 <div className="flex items-start gap-2.5">
                   <Navigation
-                    className="w-4 h-4 text-[#174b32] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[var(--color-accent)] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <div className="space-y-0.5">
-                    <span className="font-semibold block">GPS Coordinates:</span>
-                    <span className="text-emerald-800 font-medium">Device location captured</span>
-                    <p className="text-[#52635a] text-[11px] leading-relaxed">
+                    <span className="font-semibold block">Device location captured</span>
+                    <p className="text-[var(--color-text-secondary)] text-xs leading-relaxed">
                       Estimated accuracy: ±{Math.round(formData.incident_location.accuracy ?? 0)}{' '}
-                      metres (approximate area, not guaranteed exact physical position)
+                      metres
                     </p>
                   </div>
                 </div>
 
-                <details className="group border-t border-[#14221b]/10 pt-2 text-[11px]">
-                  <summary className="cursor-pointer list-none flex items-center justify-between text-[#52635a] hover:text-[#0d2c20] font-medium py-0.5 select-none focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-[#174b32] rounded">
-                    <span>View technical coordinates & timestamp</span>
+                <details className="group border-t border-[var(--color-border-subtle)] pt-1.5 text-xs">
+                  <summary className="cursor-pointer min-h-[44px] list-none flex items-center justify-between text-[var(--color-text-secondary)] hover:text-[var(--color-text-heading)] font-medium select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] rounded-lg">
+                    <span>Technical coordinates &amp; timestamp</span>
                     <ChevronDown
-                      className="w-3.5 h-3.5 transition-transform group-open:rotate-180"
+                      className="w-4 h-4 transition-transform group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
-                  <div className="mt-1.5 p-2 bg-white rounded-lg space-y-0.5 font-mono text-[11px] text-[#0d2c20] border border-[#14221b]/10">
+                  <div className="mt-1 p-2.5 bg-[var(--color-bg-surface)] rounded-lg space-y-1 font-mono text-xs text-[var(--color-text-heading)] border border-[var(--color-border-subtle)]">
                     <div className="flex justify-between">
-                      <span className="text-[#52635a]">Latitude:</span>
+                      <span className="text-[var(--color-text-secondary)]">Latitude</span>
                       <span>{formData.incident_location.latitude.toFixed(5)}°</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#52635a]">Longitude:</span>
+                      <span className="text-[var(--color-text-secondary)]">Longitude</span>
                       <span>{formData.incident_location.longitude.toFixed(5)}°</span>
                     </div>
                     {formattedCapturedTime && (
                       <div className="flex justify-between">
-                        <span className="text-[#52635a]">Captured:</span>
+                        <span className="text-[var(--color-text-secondary)]">Captured</span>
                         <span>{formattedCapturedTime}</span>
                       </div>
                     )}
@@ -220,45 +216,51 @@ export const LocalReviewScreen: React.FC<LocalReviewScreenProps> = ({
             )}
 
             {formData.incident_location.landmark_description && (
-              <div className="flex items-start gap-2.5 p-3 bg-[#f4f4ec] rounded-xl text-[#0d2c20]">
-                <FileText className="w-4 h-4 text-[#174b32] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="flex items-start gap-2.5 text-[var(--color-text-heading)]">
+                <FileText className="w-4 h-4 text-[var(--color-accent)] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <span className="font-semibold block">Nearby Landmark:</span>
-                  <span>{formData.incident_location.landmark_description}</span>
+                  <span className="font-medium text-[var(--color-text-secondary)] block">
+                    Nearby Landmark
+                  </span>
+                  <span className="text-sm mt-0.5 block">
+                    {formData.incident_location.landmark_description}
+                  </span>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        {/* Description Section */}
-        <div className="space-y-1.5">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#52635a]">
+        {/* Description Row */}
+        <div className="p-5 space-y-1.5">
+          <p className="text-xs font-medium text-[var(--color-text-secondary)]">
             Incident Description
           </p>
-          <div className="p-3.5 bg-[#f4f4ec] rounded-2xl text-xs sm:text-sm text-[#0d2c20] leading-relaxed whitespace-pre-wrap">
+          <p className="text-sm text-[var(--color-text-heading)] leading-relaxed whitespace-pre-wrap">
             {formData.description}
-          </div>
+          </p>
         </div>
 
-        {/* Photograph Section */}
+        {/* Photograph Row */}
         {formData.photo && (
-          <div className="space-y-1.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#52635a]">
+          <div className="p-5 space-y-2">
+            <p className="text-xs font-medium text-[var(--color-text-secondary)]">
               Selected Photograph
             </p>
-            <div className="flex items-center gap-3 p-3 bg-[#f4f4ec] rounded-2xl">
+            <div className="flex items-center gap-3 p-3 bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg">
               {formData.photo.previewUrl ? (
                 <img
                   src={formData.photo.previewUrl}
                   alt="Incident photograph thumbnail"
-                  className="w-14 h-14 object-cover rounded-xl border border-[#14221b]/10"
+                  className="w-12 h-12 object-cover rounded-md border border-[var(--color-border-subtle)]"
                 />
               ) : (
-                <ImageIcon className="w-8 h-8 text-[#52635a]" aria-hidden="true" />
+                <ImageIcon className="w-7 h-7 text-[var(--color-text-secondary)]" aria-hidden="true" />
               )}
               <div className="text-xs space-y-0.5 overflow-hidden">
-                <p className="font-semibold text-[#0d2c20] truncate">{formData.photo.name}</p>
+                <p className="font-semibold text-[var(--color-text-heading)] truncate">
+                  {formData.photo.name}
+                </p>
                 <p className="text-amber-800 font-medium">
                   Note: Photo binary upload is scheduled for Ticket S3.1
                 </p>
@@ -276,22 +278,22 @@ export const LocalReviewScreen: React.FC<LocalReviewScreenProps> = ({
           size="lg"
           onClick={handleSubmitAttempt}
           disabled={isSubmitting}
-          className="w-full justify-center py-3.5 text-base shadow-sm"
+          className="w-full justify-center"
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-5 h-5 mr-2 animate-spin" aria-hidden="true" />
-              <span>Transmitting Report...</span>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+              <span>Submitting Report...</span>
             </>
           ) : (
             <>
-              <Send className="w-5 h-5 mr-2" aria-hidden="true" />
-              <span>Submit Report Now</span>
+              <Send className="w-4 h-4 mr-2" aria-hidden="true" />
+              <span>Submit Report</span>
             </>
           )}
         </Button>
 
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-2.5">
           <Button
             type="button"
             variant="outline"
@@ -310,7 +312,7 @@ export const LocalReviewScreen: React.FC<LocalReviewScreenProps> = ({
             className="flex-1 justify-center"
           >
             <RotateCcw className="w-4 h-4 mr-2" aria-hidden="true" />
-            <span>Reset & Start New</span>
+            <span>Reset Form</span>
           </Button>
         </div>
       </div>
@@ -321,18 +323,17 @@ export const LocalReviewScreen: React.FC<LocalReviewScreenProps> = ({
         onClose={() => setShowPhotoNoticeModal(false)}
         title="Photo Attachment Notice (Ticket S3.1)"
       >
-        <div className="space-y-4 text-xs sm:text-sm text-[#14221b]">
-          <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl text-amber-900 leading-relaxed">
+        <div className="space-y-4 text-xs sm:text-sm text-[var(--color-text-primary)]">
+          <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-lg text-amber-900 leading-relaxed">
             <p className="font-semibold mb-1">Server Photo Storage Deferred to Ticket S3.1</p>
             <p>
               Binary photo uploads are not enabled in this build. If you submit now, your report
               will be recorded with your category, location details, and narrative, but the photo
-              will
-              <strong> not</strong> be transmitted or stored on the server.
+              will <strong>not</strong> be transmitted or stored on the server.
             </p>
           </div>
 
-          <p className="text-[#52635a]">
+          <p className="text-[var(--color-text-secondary)]">
             Would you like to submit your report without attaching the photograph, or return to
             edit?
           </p>
@@ -344,7 +345,7 @@ export const LocalReviewScreen: React.FC<LocalReviewScreenProps> = ({
               onClick={() => setShowPhotoNoticeModal(false)}
               className="flex-1 justify-center"
             >
-              Cancel & Keep Photo
+              Cancel &amp; Keep Photo
             </Button>
             <Button
               type="button"

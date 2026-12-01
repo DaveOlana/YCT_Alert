@@ -177,12 +177,44 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const steps = [
+    { id: 'form', label: '1. Report Details' },
+    { id: 'review', label: '2. Local Review' },
+    { id: 'receipt', label: '3. Tracking Receipt' },
+  ] as const;
+
   return (
-    <div className="min-h-screen bg-[#f4f4ec] text-[#14221b] flex flex-col justify-between selection:bg-[#dcecdf] selection:text-[#0d2c20]">
+    <div className="min-h-screen bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] flex flex-col justify-between selection:bg-[#dcecdf] selection:text-[#14402b]">
       <div>
         <Header />
 
-        <main className="max-w-2xl mx-auto w-full px-4 sm:px-0 py-4">
+        <main className="max-w-2xl mx-auto w-full px-4 sm:px-0 py-6 space-y-6">
+          {/* Understated Apple-Style Underline Step Bar */}
+          <nav aria-label="Report submission steps" className="border-b border-[var(--color-border-subtle)]">
+            <ol className="grid grid-cols-3 text-center">
+              {steps.map((step, index) => {
+                const currentIdx = steps.findIndex((s) => s.id === screenMode);
+                const isActive = step.id === screenMode;
+                const isCompleted = index < currentIdx;
+                return (
+                  <li
+                    key={step.id}
+                    aria-current={isActive ? 'step' : undefined}
+                    className={`pb-3 text-xs font-medium border-b-2 transition-colors ${
+                      isActive
+                        ? 'border-[var(--color-accent)] text-[var(--color-text-heading)] font-semibold'
+                        : isCompleted
+                          ? 'border-[var(--color-accent)]/40 text-[var(--color-accent)]'
+                          : 'border-transparent text-[var(--color-text-secondary)]'
+                    }`}
+                  >
+                    {step.label}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
           {screenMode === 'receipt' && receipt ? (
             <ReceiptScreen receipt={receipt} onReset={handleReset} />
           ) : screenMode === 'review' ? (
@@ -196,8 +228,7 @@ export const App: React.FC = () => {
               onRetry={handleRetry}
             />
           ) : (
-            <form onSubmit={handleReviewClick} noValidate className="space-y-6">
-              {/* Category Selector Card */}
+            <form onSubmit={handleReviewClick} noValidate className="space-y-8">
               <CategorySelector
                 value={formData.category_code}
                 onChange={(cat) => {
@@ -209,7 +240,6 @@ export const App: React.FC = () => {
                 error={errors.category_code}
               />
 
-              {/* Location Picker Card */}
               <LocationPicker
                 location={formData.incident_location}
                 onChange={(updated) => {
@@ -227,7 +257,6 @@ export const App: React.FC = () => {
                 error={errors.location}
               />
 
-              {/* Photo Uploader Card */}
               <PhotoUploader
                 photo={formData.photo}
                 onChange={(photo) => {
@@ -239,7 +268,6 @@ export const App: React.FC = () => {
                 error={errors.photo}
               />
 
-              {/* Description Input Card */}
               <DescriptionInput
                 value={formData.description}
                 onChange={(desc) => {
@@ -251,33 +279,28 @@ export const App: React.FC = () => {
                 error={errors.description}
               />
 
-              {/* Spam Honeypot Field */}
               <HoneypotField
                 value={formData.website_url}
                 onChange={(val) => setFormData((prev) => ({ ...prev, website_url: val }))}
               />
 
-              {/* General Form Error */}
               {errors.general && (
                 <div
-                  className="p-4 bg-red-50 border border-red-300 rounded-2xl text-xs sm:text-sm text-red-900"
+                  className="p-4 bg-red-50/70 border border-red-200 border-l-[3px] border-l-red-600 rounded-xl text-xs sm:text-sm text-red-900"
                   role="alert"
                 >
                   {errors.general}
                 </div>
               )}
 
-              {/* Review Button */}
-              <div className="pt-2">
-                <Button type="submit" size="lg" className="w-full text-base py-3.5 shadow-sm">
+              <div className="pt-1 space-y-2.5">
+                <Button type="submit" size="lg" className="w-full">
                   <span>Review Report</span>
-                  <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
                 </Button>
-                <p className="text-[11px] text-center text-[#52635a] mt-2.5 flex items-center justify-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#174b32]" aria-hidden="true" />
-                  <span>
-                    Validates against schema locally before submitting with CSPRNG idempotency.
-                  </span>
+                <p className="text-xs text-center text-[var(--color-text-secondary)] flex items-center justify-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-accent)]" aria-hidden="true" />
+                  <span>Validated locally before encrypted submission.</span>
                 </p>
               </div>
             </form>

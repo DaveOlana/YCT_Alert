@@ -50,74 +50,79 @@ export const DescriptionInput: React.FC<DescriptionInputProps> = ({ value, onCha
   const piiResult = useMemo(() => checkDescriptionPii(value), [value]);
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div className="flex items-baseline justify-between">
-        <label htmlFor="incident-description" className="text-base font-bold text-[#0d2c20]">
-          4. Incident Description <span className="text-rose-600">*</span>
+        <label
+          htmlFor="incident-description"
+          className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--color-text-heading)]"
+        >
+          4. Incident Description <span className="text-rose-700" aria-hidden="true">*</span>
         </label>
         <span
           className={`text-xs font-mono ${
-            isNearLimit ? 'text-amber-700 font-semibold' : 'text-[#52635a]'
+            isNearLimit ? 'text-amber-700 font-semibold' : 'text-[var(--color-text-secondary)]'
           }`}
         >
           {charCount}/1000
         </span>
       </div>
 
-      {/* Pre-submission Public Safety Notice */}
-      <div className="bg-[#edf6ef] border border-[#174b32]/20 rounded-xl p-3 flex items-start gap-2.5 text-xs text-[#174b32]">
-        <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-        <p className="leading-relaxed">
-          <strong className="font-semibold">Public Notice:</strong> Descriptions are published immediately to campus safety maps. Do not include personal phone numbers, emails, matriculation numbers, or private identities.
-        </p>
-      </div>
-
-      <div className="bg-white border border-[#14221b]/10 rounded-2xl p-4 sm:p-5 space-y-2 shadow-2xs">
-        <textarea
-          id="incident-description"
-          rows={4}
-          maxLength={1000}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="Describe what you see: active flames, electrical sparks, physical injuries, collapsed building walkway..."
-          aria-describedby={error || piiResult.hasPii ? 'description-error' : 'description-hint'}
-          aria-invalid={!!error || piiResult.hasPii}
-          className={`w-full p-3.5 bg-[#f4f4ec] border ${
-            piiResult.hasPii
-              ? 'border-amber-500 focus-visible:ring-amber-500'
-              : 'border-[#14221b]/15 focus-visible:ring-[#174b32]'
-          } rounded-xl text-sm text-[#0d2c20] placeholder:text-[#52635a] focus:bg-white focus-visible:ring-2 focus-visible:outline-hidden transition-all resize-y min-h-[110px]`}
-        />
-
-        {/* Real-time Inline PII Warning */}
-        {piiResult.hasPii && (
-          <div
-            role="alert"
-            className="flex items-center gap-2 p-2.5 bg-amber-50 border border-amber-300 rounded-xl text-xs text-amber-900 font-medium"
-          >
-            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
-            <span>{piiResult.message}</span>
-          </div>
-        )}
-
-        <div className="flex items-center justify-between text-[11px] text-[#52635a]">
-          <span id="description-hint">
-            Minimum 5 characters. Keep descriptions factual and anonymous.
-          </span>
-          {isTooShort && (
-            <span className="text-amber-700 font-medium">At least 5 characters required</span>
-          )}
+      <div className="bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] rounded-xl divide-y divide-[var(--color-border-subtle)]">
+        {/* Privacy / Public Notice Row */}
+        <div className="px-4 sm:px-5 py-3 bg-[var(--color-bg-subtle)] rounded-t-xl flex items-start gap-2.5 text-xs text-[var(--color-text-secondary)]">
+          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[var(--color-accent)]" aria-hidden="true" />
+          <p className="leading-relaxed">
+            <strong className="font-semibold text-[var(--color-text-heading)]">Privacy notice:</strong>{' '}
+            Do not include personal phone numbers, emails, matriculation numbers, or private identities.
+          </p>
         </div>
 
-        {error && (
-          <p
-            id="description-error"
-            className="text-xs font-semibold text-rose-600 mt-1"
-            role="alert"
-          >
-            {error}
-          </p>
-        )}
+        <div className="p-4 sm:p-5 space-y-2.5">
+          <textarea
+            id="incident-description"
+            rows={4}
+            maxLength={1000}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="Describe what you see: active flames, electrical sparks, physical injuries, collapsed walkway..."
+            aria-describedby={error || piiResult.hasPii ? 'description-error' : 'description-hint'}
+            aria-invalid={!!error || piiResult.hasPii}
+            className={`w-full p-3.5 bg-[var(--color-bg-subtle)] border ${
+              piiResult.hasPii
+                ? 'border-amber-500 focus-visible:ring-amber-500'
+                : 'border-[var(--color-border-subtle)] focus-visible:ring-[var(--focus-ring-color)]'
+            } rounded-lg text-sm text-[var(--color-text-heading)] placeholder:text-[var(--color-text-secondary)] focus:bg-[var(--color-bg-surface)] focus-visible:ring-2 focus-visible:outline-hidden transition-colors resize-y min-h-[120px]`}
+          />
+
+          {piiResult.hasPii && (
+            <div
+              role="alert"
+              className="flex items-center gap-2 p-2.5 bg-amber-50 border border-amber-300 rounded-lg text-xs text-amber-900 font-medium"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+              <span>{piiResult.message}</span>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between text-xs text-[var(--color-text-secondary)]">
+            <span id="description-hint">
+              Minimum 5 characters. Keep descriptions factual and anonymous.
+            </span>
+            {isTooShort && (
+              <span className="text-amber-700 font-medium">At least 5 characters required</span>
+            )}
+          </div>
+
+          {error && (
+            <p
+              id="description-error"
+              className="text-xs font-medium text-rose-700 mt-1"
+              role="alert"
+            >
+              {error}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

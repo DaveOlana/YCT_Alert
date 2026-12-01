@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { UserPlus, X, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { UserPlus, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { AdminDialogShell } from '../common/AdminDialogShell.js';
 
 interface CreateModeratorDialogProps {
   isOpen: boolean;
@@ -19,8 +20,6 @@ export const CreateModeratorDialog: React.FC<CreateModeratorDialogProps> = ({
   const [confirmPassword, setConfirmPassword] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
-
-  if (!isOpen) return null;
 
   const validatePassword = (pwd: string): string | null => {
     if (pwd.length < 12) return 'Password must be at least 12 characters.';
@@ -64,7 +63,6 @@ export const CreateModeratorDialog: React.FC<CreateModeratorDialogProps> = ({
         password,
         reason: reason.trim() || undefined,
       });
-      // Clear password fields immediately
       setPassword('');
       setConfirmPassword('');
       setUsername('');
@@ -84,114 +82,119 @@ export const CreateModeratorDialog: React.FC<CreateModeratorDialogProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#14221b]/10 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5 text-[#0d2c20]">
-            <div className="p-2 bg-emerald-50 rounded-xl text-emerald-700">
-              <UserPlus className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-[#0d2c20]">Provision Moderator</h3>
-              <span className="text-[11px] text-[#66736c]">Authorized student operations role</span>
-            </div>
-          </div>
-          <button
-            onClick={handleClose}
-            disabled={loading}
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg cursor-pointer"
+    <AdminDialogShell
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Provision Moderator"
+      subtitle="Authorized campus safety operations role"
+      icon={<UserPlus className="w-4 h-4 text-[var(--color-accent)]" aria-hidden="true" />}
+      disableClose={loading}
+    >
+      {error && (
+        <div
+          role="alert"
+          className="bg-red-50/70 border border-red-200 border-l-[3px] border-l-red-600 text-red-900 rounded-lg p-3 text-xs flex items-start gap-2"
+        >
+          <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="font-medium">{error}</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-3.5">
+        <div>
+          <label
+            htmlFor="create-mod-username"
+            className="block text-xs font-semibold text-[var(--color-text-heading)] mb-1.5"
           >
-            <X className="w-5 h-5" />
-          </button>
+            Username <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="create-mod-username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            disabled={loading}
+            className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg px-3.5 py-2 text-sm text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
+            placeholder="e.g. mod_student_lead"
+            autoComplete="off"
+          />
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-3 text-xs flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-            <p className="font-medium">{error}</p>
-          </div>
-        )}
+        <div>
+          <label
+            htmlFor="create-mod-password"
+            className="block text-xs font-semibold text-[var(--color-text-heading)] mb-1.5"
+          >
+            Password <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="create-mod-password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={loading}
+            className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg px-3.5 py-2 text-sm text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
+            placeholder="Min 12 chars (upper, lower, digit, symbol)"
+            autoComplete="new-password"
+          />
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div>
-            <label className="block text-xs font-semibold text-[#0d2c20] mb-1">
-              Username <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              disabled={loading}
-              className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              placeholder="e.g. mod_student_lead"
-              autoComplete="off"
-            />
-          </div>
+        <div>
+          <label
+            htmlFor="create-mod-confirm"
+            className="block text-xs font-semibold text-[var(--color-text-heading)] mb-1.5"
+          >
+            Confirm Password <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="create-mod-confirm"
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            disabled={loading}
+            className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg px-3.5 py-2 text-sm text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
+            placeholder="Re-enter password"
+            autoComplete="new-password"
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-[#0d2c20] mb-1">
-              Password <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
-              className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              placeholder="Min 12 chars (upper, lower, digit, symbol)"
-              autoComplete="new-password"
-            />
-          </div>
+        <div>
+          <label
+            htmlFor="create-mod-reason"
+            className="block text-xs font-semibold text-[var(--color-text-heading)] mb-1.5"
+          >
+            Administrative Reason (Optional)
+          </label>
+          <input
+            id="create-mod-reason"
+            type="text"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            disabled={loading}
+            className="w-full min-h-[44px] bg-[var(--color-bg-subtle)] border border-[var(--color-border-subtle)] rounded-lg px-3.5 py-2 text-sm text-[var(--color-text-heading)] focus:bg-[var(--color-bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
+            placeholder="e.g. Authorized student affairs shift lead"
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-[#0d2c20] mb-1">
-              Confirm Password <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={loading}
-              className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              placeholder="Re-enter password"
-              autoComplete="new-password"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#0d2c20] mb-1">
-              Administrative Reason (Optional)
-            </label>
-            <input
-              type="text"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              disabled={loading}
-              className="w-full bg-[#f4f4ec]/60 border border-[#14221b]/15 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d2c20]"
-              placeholder="e.g. Authorized student affairs shift lead"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#14221b]/10">
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={loading}
-              className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading || !username.trim() || !password || !confirmPassword}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{loading ? 'Creating Account...' : 'Create Moderator'}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex justify-end gap-2 pt-3 border-t border-[var(--color-border-subtle)]">
+          <button
+            type="button"
+            onClick={handleClose}
+            disabled={loading}
+            className="min-h-[44px] px-4 py-2 text-xs font-medium text-[var(--color-text-heading)] bg-[var(--color-bg-surface)] hover:bg-[var(--color-bg-canvas)] border border-[var(--color-border-strong)] rounded-lg cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading || !username.trim() || !password || !confirmPassword}
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{loading ? 'Creating Account...' : 'Create Moderator'}</span>
+          </button>
+        </div>
+      </form>
+    </AdminDialogShell>
   );
 };
