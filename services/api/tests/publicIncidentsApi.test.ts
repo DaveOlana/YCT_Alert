@@ -188,10 +188,7 @@ test('G3.3 Public Incident GeoJSON Feed & Details API Suite', async (t) => {
     });
     assert.equal(feedRes.statusCode, 200);
     assert.equal(feedRes.headers['content-type'], 'application/geo+json; charset=utf-8');
-    assert.equal(
-      feedRes.headers['cache-control'],
-      'public, max-age=15, stale-while-revalidate=60, no-transform',
-    );
+    assert.equal(feedRes.headers['cache-control'], 'no-cache, must-revalidate');
 
     const feedBody = JSON.parse(feedRes.payload) as PublicActiveIncidentsGeoJSON;
     assert.equal(feedBody.type, 'FeatureCollection');
@@ -222,10 +219,7 @@ test('G3.3 Public Incident GeoJSON Feed & Details API Suite', async (t) => {
     });
     assert.equal(detailRes.statusCode, 200);
     assert.equal(detailRes.headers['content-type'], 'application/json; charset=utf-8');
-    assert.equal(
-      detailRes.headers['cache-control'],
-      'public, max-age=15, stale-while-revalidate=60, no-transform',
-    );
+    assert.equal(detailRes.headers['cache-control'], 'no-cache, must-revalidate');
 
     const detailBody = JSON.parse(detailRes.payload) as PublicIncidentDetailResponse;
     assert.equal(detailBody.public_id, publicId);
@@ -542,7 +536,7 @@ test('G3.3 Public Incident GeoJSON Feed & Details API Suite', async (t) => {
     }
   });
 
-  await t.test('9. Lifecycle states: PENDING and UNDER_REVIEW publish as UNVERIFIED; RESOLVED and REJECTED are excluded', async () => {
+  await t.test('9. Lifecycle states: PENDING and UNDER_REVIEW publish immediately as UNVERIFIED; RESOLVED and REJECTED are excluded', async () => {
     await cleanTables();
 
     // 1. RESOLVED and REJECTED must be excluded from feed and return 404
@@ -793,20 +787,14 @@ test('G3.3 Public Incident GeoJSON Feed & Details API Suite', async (t) => {
       url: '/api/v1/incidents/active/',
       remoteAddress: '192.168.1.16',
     });
-    assert.equal(
-      feedRes.headers['cache-control'],
-      'public, max-age=15, stale-while-revalidate=60, no-transform',
-    );
+    assert.equal(feedRes.headers['cache-control'], 'no-cache, must-revalidate');
 
     const detailRes = await app.inject({
       method: 'GET',
       url: `/api/v1/incidents/public/${publicId}`,
       remoteAddress: '192.168.1.16',
     });
-    assert.equal(
-      detailRes.headers['cache-control'],
-      'public, max-age=15, stale-while-revalidate=60, no-transform',
-    );
+    assert.equal(detailRes.headers['cache-control'], 'no-cache, must-revalidate');
   });
 
   await t.test('17. Rate limiting behaves as specified (300 requests per 60 seconds)', async () => {
@@ -921,10 +909,7 @@ test('G3.3 Public Incident GeoJSON Feed & Details API Suite', async (t) => {
       });
       assert.equal(detailRes.statusCode, 200);
       assert.equal(detailRes.headers['content-type'], 'application/json; charset=utf-8');
-      assert.equal(
-        detailRes.headers['cache-control'],
-        'public, max-age=15, stale-while-revalidate=60, no-transform',
-      );
+      assert.equal(detailRes.headers['cache-control'], 'no-cache, must-revalidate');
 
       const detailBody = JSON.parse(detailRes.payload) as PublicIncidentDetailResponse;
       assert.equal(detailBody.public_id, publicId);

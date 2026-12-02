@@ -30,10 +30,12 @@ import { AdminAuthService, type AdminSession } from './services/adminAuthService
 import { AdminIncidentService } from './services/adminIncidentService.js';
 import { AdminUserService } from './services/adminUserService.js';
 import { PublicIncidentService } from './services/publicIncidentService.js';
+import { IncidentStreamService } from './services/incidentStreamService.js';
 import { geographySyncService, GeographySyncService } from './services/geographySyncService.js';
 
 export interface AppServices {
   geographySyncService?: GeographySyncService;
+  incidentStreamService?: IncidentStreamService;
 }
 
 declare module 'fastify' {
@@ -61,6 +63,7 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
   const adminIncidentService = new AdminIncidentService();
   const adminUserService = new AdminUserService();
   const publicIncidentService = new PublicIncidentService();
+  const incidentStream = services?.incidentStreamService ?? new IncidentStreamService();
   const geoSync = services?.geographySyncService ?? geographySyncService;
   geoSync.configure(config);
 
@@ -71,12 +74,13 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
     trustProxy: config.TRUST_PROXY,
   });
 
-  // Graceful database pool shutdown
-  if (config.NODE_ENV !== 'test') {
-    app.addHook('onClose', async () => {
+  // Graceful shutdown of SSE streams & database pool
+  app.addHook('onClose', async () => {
+    incidentStream.closeAll();
+    if (config.NODE_ENV !== 'test') {
       await closePool();
-    });
-  }
+    }
+  });
 
   // Cross-Origin Resource Sharing
   const configuredOrigins = config.CORS_ALLOWED_ORIGINS.split(',').map((o) => o.trim());
@@ -294,6 +298,13 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
           isTest,
         );
 
+        if (result.statusCode === 202 && !isTest) {
+          incidentStream.broadcast('incident_created', {
+            reason: 'REPORT_SUBMITTED',
+            public_id: null,
+          });
+        }
+
         return reply.status(result.statusCode).send(result.body);
       },
     );
@@ -329,12 +340,34 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
       },
     );
 
+    // GET /api/v1/incidents/stream (Server-Sent Events live incident updates)
+    api.get(
+      '/api/v1/incidents/stream',
+      {
+        config: {
+          rateLimit: {
+            max: 60,
+            timeWindow: 60 * 1000,
+          },
+        },
+      },
+      async (request: FastifyRequest, reply: FastifyReply) => {
+        const requestOrigin = request.headers.origin;
+        const matchedOrigin =
+          typeof requestOrigin === 'string' && allowedOrigins.includes(requestOrigin)
+            ? requestOrigin
+            : null;
+        reply.hijack();
+        incidentStream.subscribe(request.raw, reply.raw, matchedOrigin);
+      },
+    );
+
     // GET /api/v1/incidents/active/ & /api/v1/incidents/active (Public Active Incidents GeoJSON)
     const activeIncidentsHandler = async (_request: FastifyRequest, reply: FastifyReply) => {
       const geojson = await publicIncidentService.getActiveIncidentsGeoJSON();
       return reply
         .header('content-type', 'application/geo+json; charset=utf-8')
-        .header('cache-control', 'public, max-age=15, stale-while-revalidate=60, no-transform')
+        .header('cache-control', 'no-cache, must-revalidate')
         .status(200)
         .send(geojson);
     };
@@ -392,7 +425,7 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
         }
         return reply
           .header('content-type', 'application/json; charset=utf-8')
-          .header('cache-control', 'public, max-age=15, stale-while-revalidate=60, no-transform')
+          .header('cache-control', 'no-cache, must-revalidate')
           .status(200)
           .send(detail);
       },
@@ -625,6 +658,10 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
             request.id,
             reason,
           );
+          incidentStream.broadcast('incident_updated', {
+            reason: 'CLAIMED',
+            public_id: detail.incident.public_id,
+          });
           return reply.status(200).send(detail);
         } catch (err: unknown) {
           const message = (err as Error).message;
@@ -668,6 +705,10 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
             parseResult.data,
             request.id,
           );
+          incidentStream.broadcast('incident_verified', {
+            reason: 'ACTIVATED',
+            public_id: detail.incident.public_id,
+          });
           return reply.status(200).send(detail);
         } catch (err: unknown) {
           const message = (err as Error).message;
@@ -714,6 +755,10 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
             parseResult.data,
             request.id,
           );
+          incidentStream.broadcast('incident_removed', {
+            reason: 'RESOLVED',
+            public_id: detail.incident.public_id,
+          });
           return reply.status(200).send(detail);
         } catch (err: unknown) {
           const message = (err as Error).message;
@@ -757,6 +802,10 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
             parseResult.data,
             request.id,
           );
+          incidentStream.broadcast('incident_removed', {
+            reason: 'REJECTED',
+            public_id: detail.incident.public_id,
+          });
           return reply.status(200).send(detail);
         } catch (err: unknown) {
           const message = (err as Error).message;
@@ -855,6 +904,10 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
             parseResult.data,
             request.id,
           );
+          incidentStream.broadcast('incident_updated', {
+            reason: 'SUMMARY_REVISED',
+            public_id: detail.incident.public_id,
+          });
           return reply.status(200).send(detail);
         } catch (err: unknown) {
           const message = (err as Error).message;
@@ -930,6 +983,10 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
             parseResult.data,
             request.id,
           );
+          incidentStream.broadcast('incident_updated', {
+            reason: 'COORDINATE_OVERRIDE',
+            public_id: detail.incident.public_id,
+          });
           return reply.status(200).send(detail);
         } catch (err: unknown) {
           const message = err instanceof Error ? err.message : String(err);
@@ -1015,6 +1072,10 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
             parseResult.data,
             request.id,
           );
+          incidentStream.broadcast('incident_updated', {
+            reason: 'REPORT_UNLINKED',
+            public_id: result.sourceIncident?.incident?.public_id ?? null,
+          });
           return reply.status(200).send({
             message: 'Report unlinked and new pending incident created successfully.',
             sourceIncident: result.sourceIncident,
@@ -1094,6 +1155,10 @@ export function buildApp(config: Environment, services?: AppServices): FastifyIn
             parseResult.data,
             request.id,
           );
+          incidentStream.broadcast('incident_updated', {
+            reason: 'REPORT_MERGED',
+            public_id: result.targetIncident?.incident?.public_id ?? null,
+          });
           return reply.status(200).send({
             message: 'Report merged into destination incident successfully.',
             targetIncident: result.targetIncident,

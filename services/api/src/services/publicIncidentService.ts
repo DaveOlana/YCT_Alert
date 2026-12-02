@@ -25,7 +25,7 @@ export interface PublicIncidentRow {
   resolved_lon: number | string | null;
 }
 
-const ELIGIBLE_INCIDENTS_CTE = `
+export const ELIGIBLE_INCIDENTS_CTE = `
   WITH eligible_incidents AS (
     SELECT
       i.id AS incident_uuid,
@@ -137,12 +137,14 @@ const ELIGIBLE_INCIDENTS_CTE = `
 `;
 
 export class PublicIncidentService {
+  constructor(private readonly dbQuery: typeof query = query) {}
+
   /**
    * Returns active and unverified emergency reports eligible for public map broadcast as a GeoJSON FeatureCollection.
-   * Excludes text-only incidents without valid geographic coordinates.
+   * Excludes rejected, resolved, purged, test-only, and text-only incidents without valid geographic coordinates.
    */
   async getActiveIncidentsGeoJSON(): Promise<PublicActiveIncidentsGeoJSON> {
-    const res = await query<PublicIncidentRow>(
+    const res = await this.dbQuery<PublicIncidentRow>(
       `${ELIGIBLE_INCIDENTS_CTE}
        SELECT 
          incident_uuid,
@@ -205,7 +207,7 @@ export class PublicIncidentService {
       return null;
     }
 
-    const res = await query<PublicIncidentRow>(
+    const res = await this.dbQuery<PublicIncidentRow>(
       `${ELIGIBLE_INCIDENTS_CTE}
        SELECT 
          incident_uuid,
