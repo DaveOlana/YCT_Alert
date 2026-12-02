@@ -7,7 +7,7 @@
  * 3. Provide offline application shell so users can open the app and see status.
  */
 
-const CACHE_NAME = 'yct-alert-v1.0.0';
+const CACHE_NAME = 'yct-alert-v1.0.1';
 
 const PRECACHE_ASSETS = [
   '/',

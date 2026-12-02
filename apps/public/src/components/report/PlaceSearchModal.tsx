@@ -54,11 +54,26 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
     setIsUnavailable(false);
 
     try {
-      const response = await fetchCampusPlaces({
-        q: query.trim() || undefined,
-        limit: 100,
-        signal: controller.signal,
-      });
+      let response;
+      try {
+        response = await fetchCampusPlaces({
+          q: query.trim() || undefined,
+          limit: 100,
+          signal: controller.signal,
+        });
+      } catch (firstErr: unknown) {
+        if (firstErr instanceof Error && firstErr.name === 'AbortError') {
+          throw firstErr;
+        }
+        // Single bounded retry after 2s to absorb Render free-tier cold starts
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        if (controller.signal.aborted) return;
+        response = await fetchCampusPlaces({
+          q: query.trim() || undefined,
+          limit: 100,
+          signal: controller.signal,
+        });
+      }
 
       if (!controller.signal.aborted) {
         setPlaces(response.places);
@@ -146,9 +161,18 @@ export const PlaceSearchModal: React.FC<PlaceSearchModalProps> = ({
 
         {/* General Error Banner */}
         {error && !isUnavailable && (
-          <div role="alert" className="bg-rose-50/70 border border-rose-200 border-l-[3px] border-l-rose-600 rounded-lg p-3 text-xs text-rose-900 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="flex-1">{error}</p>
+          <div role="alert" className="bg-rose-50/70 border border-rose-200 border-l-[3px] border-l-rose-600 rounded-lg p-3 text-xs text-rose-900 flex items-center justify-between gap-2">
+            <div className="flex items-start gap-2 flex-1">
+              <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <p>{error}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => loadPlaces(searchQuery)}
+              className="min-h-[44px] px-3 text-xs font-semibold text-rose-800 hover:bg-rose-100 rounded-lg shrink-0 cursor-pointer"
+            >
+              Retry
+            </button>
           </div>
         )}
 
